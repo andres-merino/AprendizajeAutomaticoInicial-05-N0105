@@ -1,0 +1,284 @@
+\documentclass[11pt,respuestas,a4]{aleph-examen}
+% \documentclass[12pt,a4]{aleph-examen}
+% Se puede ver la documentación aquí: 
+% https://github.com/alephsub0/LaTeX_aleph-examen
+
+% -- Paquetes adicionales 
+\usepackage{aleph-comandos}
+\usepackage{booktabs}
+\usepackage{multicol}
+\input{formato_ipynb}
+\usepackage{pgfplots}
+\usetikzlibrary{babel}
+\pgfplotsset{compat=1.18}
+
+% -- Datos 
+\institucion{Facultad de Ciencias Exactas, Naturales y Ambientales}
+\carrera{Ciencia de Datos}
+\asignatura{Aprendizaje Automático Inicial}
+\tema{Examen escrito no. 1}
+\autor{Andrés Merino}
+\fecha{Periodo 2026-2}
+
+
+\logouno[0.14\textwidth]{Logos/logoPUCE_04_ac}
+\definecolor{colortext}{HTML}{0030A1}
+\definecolor{colordef}{HTML}{0030A1}
+\definecolor{azulgrafica}{HTML}{0030A1}
+\definecolor{celestegrafica}{HTML}{00A9C7}
+\fuente{montserrat}
+
+
+\begin{document}
+
+\encabezado
+
+\section*{Indicaciones}
+\begin{itemize}[leftmargin=*]
+    \item En esta actividad se evalúa si el estudiante \textit{(Criterio 2.1) Emplea modelos de aprendizaje no supervisado, realizando un análisis crítico de su rendimiento y aplicabilidad en diferentes contextos.}
+    \item Se encuentra prohibido el uso de cualquier fuente de información durante el examen, incluyendo apuntes, libros, documentos o materiales de consulta.
+    \item Está prohibido poseer o utilizar dispositivos electrónicos durante la evaluación, incluidos celulares, tabletas, audífonos, relojes inteligentes o cualquier otro dispositivo similar.
+    \item La evaluación es estrictamente individual. Está prohibido comunicarse con otras persona o intercambiar información durante su desarrollo.
+    \item El incumplimiento de cualquiera de las prohibiciones anteriores implicará la anulación inmediata de la evaluación y la asignación de una calificación de cero.
+    \item En caso de considerar que existe un error en una pregunta o que esta se encuentra mal planteada, se debe indicar cuál es el error y justificarlo.
+    \item Los fragmentos de código y resultados necesarios se proporcionan en el enunciado; no es necesario ejecutar código. Supón que las bibliotecas indicadas ya están importadas.
+    \item Todas las soluciones deben estar correctamente redactadas y explicadas.
+\end{itemize}
+
+\section*{Preguntas}
+
+\begin{preguntas}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+Se buscan perfiles de 36 edificios simulados. El conjunto de datos contiene las siguientes variables:
+\begin{itemize}
+    \item \texttt{codigo}: identificador numérico del edificio.
+    \item \texttt{area\_m2}: superficie en metros cuadrados.
+    \item \texttt{consumo\_kWh}: consumo energético.
+    \item \texttt{ocupantes}: número de personas.
+    \item \texttt{zona}: categoría descriptiva de ubicación.
+\end{itemize}
+Se propone el siguiente código:
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+X = datos[['codigo', 'area_m2', 'consumo_kWh', 'ocupantes']]
+scaler = StandardScaler()
+X = scaler.fit_transform(X)
+\end{lstlisting}\end{ipynbcodigo}
+\begin{enumerate}[leftmargin=*]
+    \item Identifica una decisión conceptual incorrecta en la construcción de \texttt{X}. Explica por qué es incorrecta y escribe la línea corregida. \puntaje{3}
+    \item Explica por qué es conveniente estandarizar las variables seleccionadas antes de aplicar algoritmos de agrupamiento basados en distancias. ¿Cómo podría utilizarse la variable \texttt{zona} para interpretar los resultados? \puntaje{3}
+\end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item La variable \texttt{codigo} es un identificador, por lo que no representa una característica relevante para calcular distancias entre edificios. La línea corregida es:
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+X = datos[['area_m2', 'consumo_kWh', 'ocupantes']]
+\end{lstlisting}\end{ipynbcodigo}
+    \item La estandarización permite trabajar con variables de diferentes unidades y escalas, evitando que aquellas con valores numéricos mayores dominen el cálculo de distancias. La variable \texttt{zona} puede utilizarse posteriormente para describir la composición de los grupos e identificar posibles relaciones entre los perfiles y su ubicación.
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+Considera las siguientes observaciones bidimensionales:
+\[
+    X=\{(0,0),(0,2),(4,0),(4,2)\}.
+\]
+Se aplica el algoritmo $k$-Means con $k=2$ y centroides iniciales:
+\[
+    \mu_1=(0,0), \qquad \mu_2=(4,0).
+\]
+Utiliza la distancia euclidiana.
+\begin{enumerate}[leftmargin=*]
+    \item Determina a qué grupo se asigna cada observación durante la primera iteración. Justifica las asignaciones mediante el cálculo de distancias. \puntaje{4}
+    \item Calcula los nuevos centroides después de realizar las asignaciones. \puntaje{3}
+    \item Calcula la inercia total correspondiente a los grupos obtenidos, utilizando los nuevos centroides. Explica qué representa esta cantidad. \puntaje{3}
+    \[I_{total} = \displaystyle\sum_{i=1}^{K} I_i = \displaystyle\sum_{i=1}^{K} \displaystyle\sum_{x \in C_i} d(x, \mu_i)^2\]
+\end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Las distancias a los centroides iniciales son:
+    \[
+        \begin{array}{c|cc}
+            x_i & d(x_i,\mu_1) & d(x_i,\mu_2)\\
+            \hline
+            (0,0) & 0 & 4\\
+            (0,2) & 2 & \sqrt{20}\\
+            (4,0) & 4 & 0\\
+            (4,2) & \sqrt{20} & 2
+        \end{array}
+    \]
+    Por tanto, las asignaciones son:
+    \[
+        C_1=\{(0,0),(0,2)\}, \qquad C_2=\{(4,0),(4,2)\}.
+    \]
+    \item Los nuevos centroides se calculan como las medias de las observaciones:
+    \[
+        \mu_1'=(0,1), \qquad \mu_2'=(4,1).
+    \]
+    \item La inercia corresponde a la suma de distancias euclidianas al cuadrado entre las observaciones y sus centroides:
+    \[
+        J=\sum_{j=1}^{k}\sum_{x_i\in C_j}\|x_i-\mu_j\|^2.
+    \]
+    Para los grupos obtenidos:
+    \[
+        J=1+1+1+1=4.
+    \]
+    Esta cantidad mide la dispersión interna de los grupos respecto de sus centroides.
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+Se aplica $k$-Means a la matriz estandarizada \texttt{X} de los 36 edificios de la pregunta 1. Considera el siguiente código:
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+modelo = KMeans(n_clusters=3, random_state=42)
+etiquetas = modelo.labels_
+modelo.fit(X)
+print(modelo.inertia_)
+\end{lstlisting}\end{ipynbcodigo}
+Además, se obtienen los siguientes valores de inercia al evaluar diferentes números de grupos:
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+    width=0.78\linewidth,
+    height=5.2cm,
+    xlabel={Número de grupos $k$},
+    ylabel={Inercia},
+    xmin=0.75, xmax=10.25,
+    ymin=0, ymax=180,
+    xtick={1,2,3,4,5,6,7,8,9,10},
+    ytick={0,40,80,120,160},
+    grid=major,
+    grid style={gray!25},
+    axis line style={gray!70},
+    tick label style={font=\small},
+    label style={font=\small}
+]
+    \addplot+[color=azulgrafica,very thick,mark=*,mark size=2.2pt] coordinates {
+        (1,170) (2,80) (3,43) (4,29) (5,22)
+        (6,19) (7,16) (8,14) (9,12) (10,11)
+    };
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[leftmargin=*]
+    \item Identifica el error en el código y escribe su versión corregida. \puntaje{3}
+    \item A partir de la gráfica, propone un valor adecuado de $k$ utilizando el método del codo. Explica por qué no es correcto elegir simplemente el valor de $k$ con menor inercia. \puntaje{3}
+    \item Explica qué mide el coeficiente de silueta, cuál es su rango de valores y cómo se interpreta. \puntaje{3}
+    \item ¿Por qué dos ejecuciones de $k$-Means sobre los mismos datos pueden producir resultados diferentes? Explica cómo se puede reducir esta variabilidad. \puntaje{3}
+\end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item El error consiste en consultar \texttt{modelo.labels\_} antes de ajustar el modelo. Código corregido:
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+modelo = KMeans(n_clusters=3, random_state=42)
+modelo.fit(X)
+etiquetas = modelo.labels_
+print(modelo.inertia_)
+\end{lstlisting}\end{ipynbcodigo}
+    \item Un candidato razonable es $k=3$. La inercia disminuye considerablemente entre $k=1$ y $k=3$, mientras que las reducciones posteriores son menores. No debe seleccionarse automáticamente el menor valor de inercia porque esta generalmente disminuye al aumentar el número de grupos. El método del codo permite identificar un punto a partir del cual añadir grupos produce mejoras relativamente pequeñas.
+    \item El coeficiente de silueta compara la cohesión de cada observación con su separación respecto de otros grupos:
+    \[
+        s(i)=\frac{b(i)-a(i)}{\max\{a(i),b(i)\}},
+    \]
+    donde $a(i)$ es la distancia media a las observaciones del mismo grupo y $b(i)$ es la menor distancia media a las observaciones de otro grupo. Su rango es $[-1,1]$. Los valores próximos a 1 indican buena separación; próximos a 0, grupos poco diferenciados; y negativos, posibles asignaciones inadecuadas.
+    \item Los resultados dependen de la inicialización de los centroides. Diferentes inicializaciones pueden conducir a mínimos locales distintos de la función objetivo. Para reducir esta variabilidad se puede utilizar la inicialización \texttt{k-means++} y ejecutar el algoritmo varias veces mediante el parámetro \texttt{n\_init}. El parámetro \texttt{random\_state} permite reproducir los resultados.
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+Se aplica agrupamiento jerárquico aglomerativo a los mismos 36 edificios utilizando el siguiente código:
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+Z = linkage(X, method='complete')
+distancia_corte = 2.5
+grupos_j = fcluster(Z, t=distancia_corte, criterion='distance')
+\end{lstlisting}\end{ipynbcodigo}
+El siguiente dendrograma representa las últimas fusiones. Las fusiones internas de los subgrupos A--E ocurren por debajo de 2,1. Entre paréntesis aparece el número de edificios de cada subgrupo.
+\begin{center}
+\begin{tikzpicture}[x=1.4cm,y=0.58cm]
+    \foreach \altura/\etiqueta in {2.1/{2{,}1},3/{3{,}0},6.3/{6{,}3},7.5/{7{,}5}} {
+        \draw[gray!20] (-0.75,\altura) -- (5.3,\altura);
+        \node[left,black] at (-0.8,\altura) {$\etiqueta$};
+    }
+    \draw[->,gray!70] (-0.75,0) -- (-0.75,8.15);
+    \node[rotate=90] at (-1.55,4.1) {Distancia de enlace};
+    \draw[azulgrafica,very thick] (0,0) -- (0,2.1) -- (1,2.1) -- (1,0);
+    \draw[azulgrafica,very thick] (2.5,0) -- (2.5,3) -- (3.5,3) -- (3.5,0);
+    \draw[azulgrafica,very thick] (0.5,2.1) -- (0.5,6.3) -- (3,6.3) -- (3,3);
+    \draw[azulgrafica,very thick] (1.75,6.3) -- (1.75,7.5) -- (5,7.5) -- (5,0);
+    \foreach \x/\nombre/\tamano in {0/A/8,1/B/4,2.5/C/6,3.5/D/5,5/E/13} {
+        \fill[celestegrafica] (\x,0) circle (2pt);
+        \node[below=6pt] at (\x,0) {\nombre~(\tamano)};
+    }
+\end{tikzpicture}
+\end{center}
+\begin{enumerate}[leftmargin=*]
+    \item Explica las diferencias entre los criterios de enlace simple, completo y promedio. Identifica cuál utiliza el código. \puntaje{3}
+    \item Se desean obtener exactamente tres grupos. Explica por qué el valor \texttt{distancia\_corte = 2.5} no cumple este objetivo y propone un valor adecuado. \puntaje{3}
+    \item Indica qué subgrupos quedarían unidos con el corte propuesto y calcula el número de edificios de cada grupo. Explica qué representa la altura de una fusión en el dendrograma. \puntaje{4}
+\end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Enlace simple: utiliza la menor distancia entre observaciones de dos grupos. Enlace completo: utiliza la mayor distancia entre observaciones de dos grupos. Enlace promedio: utiliza la media de las distancias entre todos los pares de observaciones de ambos grupos. El código utiliza enlace completo mediante \texttt{method='complete'}.
+    \item Con un corte en 2,5 se obtienen cuatro grupos:
+    \[
+        \{A,B\},\quad \{C\},\quad \{D\},\quad \{E\}.
+    \]
+    Para obtener tres grupos, el corte debe ubicarse entre 3,0 y 6,3. Una opción válida es:
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+distancia_corte = 4.5
+\end{lstlisting}\end{ipynbcodigo}
+    \item Los grupos resultantes son:
+    \[
+        \begin{array}{c|c}
+            \text{Grupo} & \text{Número de edificios}\\
+            \hline
+            \{A,B\} & 8+4=12\\
+            \{C,D\} & 6+5=11\\
+            \{E\} & 13
+        \end{array}
+    \]
+    La altura de cada fusión representa el valor de la distancia de enlace al que se unen los grupos. En este caso, corresponde a la máxima distancia entre observaciones de los dos grupos que se fusionan.
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+Se comparan tres soluciones de agrupamiento obtenidas para los 36 edificios. El objetivo es identificar perfiles recurrentes que permitan describir grupos de edificios con características similares.
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Solución} & $k$ & \textbf{Silueta} & \textbf{Davies--Bouldin} & \textbf{Tamaños}\\
+\midrule
+A: $k$-Means & 3 & 0,54 & 0,62 & 18 / 17 / 1\\
+B: $k$-Means & 4 & 0,49 & 0,74 & 6 / 8 / 9 / 13\\
+C: Jerárquico & 3 & 0,51 & 0,70 & 12 / 11 / 13\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{enumerate}[leftmargin=*]
+    \item Identifica la solución con mayor coeficiente de silueta, la de menor índice Davies--Bouldin y la que presenta tamaños más equilibrados. Explica qué sentido de cada métrica representa un mejor agrupamiento. \puntaje{4}
+    \item Selecciona la solución que consideres más adecuada para identificar perfiles recurrentes. Justifica tu elección utilizando las métricas y los tamaños de los grupos. Indica qué análisis realizarías sobre las variables originales para comprobar la utilidad de la partición. \puntaje{5}
+    \item La solución A contiene un grupo formado por un solo edificio. Explica dos posibles interpretaciones de este resultado y por qué no sería correcto eliminar automáticamente dicha observación. \puntaje{3}
+\end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item La solución A presenta la mayor silueta (0,54) y el menor índice Davies--Bouldin (0,62). La solución C presenta los tamaños más equilibrados (12 / 11 / 13). Una silueta mayor indica, en promedio, mayor cohesión y separación entre grupos. Un índice Davies--Bouldin menor indica una relación más favorable entre dispersión interna y separación.
+    \item Una elección razonable es la solución C, porque sus grupos contienen 12, 11 y 13 edificios y sus métricas son cercanas a las de la solución A. Aunque A presenta mejores indicadores, contiene un grupo unitario, lo que puede limitar su utilidad para identificar perfiles recurrentes. La solución B también presenta grupos con varios edificios, pero sus indicadores son menos favorables y propone cuatro perfiles. Para comprobar la utilidad de la solución, se deben analizar las medidas originales de cada grupo, comparar sus valores típicos y verificar que existan diferencias interpretables entre los perfiles. Se aceptan otras soluciones si están justificadas de forma coherente con el objetivo del análisis.
+    \item Un grupo unitario puede representar un edificio con características verdaderamente diferentes o un registro atípico producido por errores de medición. Antes de eliminarlo es necesario examinar sus características originales y verificar la calidad de los datos. Eliminar una observación únicamente para mejorar las métricas podría descartar información válida.
+\end{enumerate}
+\end{respuesta}
+
+\end{preguntas}
+
+
+
+\end{document}

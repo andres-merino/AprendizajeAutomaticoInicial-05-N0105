@@ -1,6 +1,7 @@
 1-Cuestionarios/
-1-Examenes/
 3-BancoDePreguntas/
+1-Examenes/*
+!1-Examenes/Examen01-2026-02.tex
 
 *-Sol*
 *Prof-*
