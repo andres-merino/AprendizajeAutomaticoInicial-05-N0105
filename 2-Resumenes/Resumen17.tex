@@ -88,7 +88,7 @@ Por ejemplo, si $D=\{1,2,3,4,5,6\}$ identifica seis observaciones, una muestra b
     \node[modelo] (h1) at (-4,-3) {Clasificador $h_1$};
     \node[modelo] (h2) at (0,-3) {Clasificador $h_2$};
     \node[modelo] (hb) at (4,-3) {Clasificador $h_B$};
-    \node[mezcla] (comb) at (0,-4.7) {Combinar predicciones};
+    \node[mezcla] (comb) at (0,-5) {Combinar predicciones};
     \node[nota] at (2,-3) {$\cdots$};
     \draw[flujo] (d.south) -- ++(0,-0.45) -| (d1.north);
     \draw[flujo] (d.south) -- (d2.north);
@@ -118,13 +118,13 @@ Un bosque aleatorio combina árboles entrenados con muestras bootstrap y añade 
 \begin{tikzpicture}
     \node[dato,text width=4.2cm] (todo) at (0,0)
         {Características disponibles\\$x_1,x_2,x_3,x_4,x_5,x_6$};
-    \node[dato,text width=3.3cm] (a) at (-3.3,-1.7)
+    \node[dato,text width=3.3cm] (a) at (-3.3,-2)
         {Nodo de un árbol\\Candidatas: $x_1,x_3,x_5$};
-    \node[dato,text width=3.3cm] (b) at (3.3,-1.7)
+    \node[dato,text width=3.3cm] (b) at (3.3,-2)
         {Otro nodo\\Candidatas: $x_2,x_4,x_6$};
-    \node[modelo,text width=3.3cm] (ra) at (-3.3,-3.2)
+    \node[modelo,text width=3.3cm] (ra) at (-3.3,-4.2)
         {Elegir la mejor división\\entre esas candidatas};
-    \node[modelo,text width=3.3cm] (rb) at (3.3,-3.2)
+    \node[modelo,text width=3.3cm] (rb) at (3.3,-4.2)
         {Elegir la mejor división\\entre esas candidatas};
     \draw[flujo] (todo) -- (a);
     \draw[flujo] (todo) -- (b);
@@ -159,7 +159,7 @@ El ejemplo del texto corresponde a \textbf{AdaBoost}: inicialmente se asigna el 
     \node[modelo] (h1) at (-4,-1.6) {$h_1$};
     \node[modelo] (h2) at (0,-1.6) {$h_2$};
     \node[modelo] (h3) at (4,-1.6) {$h_3$};
-    \node[mezcla] (comb) at (0,-3.5) {Combinación ponderada\\de $h_1,h_2,h_3$};
+    \node[mezcla] (comb) at (0,-4) {Combinación ponderada\\de $h_1,h_2,h_3$};
     \draw[flujo] (d1) -- (h1);
     \draw[flujo] (d2) -- (h2);
     \draw[flujo] (d3) -- (h3);
@@ -191,9 +191,9 @@ Stacking utiliza las salidas de varios clasificadores como entradas de un \textb
     \node[modelo] (h1) at (-4,-1.6) {Árbol};
     \node[modelo] (h2) at (0,-1.6) {SVM};
     \node[modelo] (h3) at (4,-1.6) {Red neuronal};
-    \node[dato,text width=4.2cm] (z) at (0,-3.2)
+    \node[dato,text width=4.2cm] (z) at (0,-3.4)
         {Salidas de los modelos\\$z=(h_1(x),h_2(x),h_3(x))$};
-    \node[mezcla] (meta) at (0,-4.7) {Metaclasificador\\Predicción final};
+    \node[mezcla] (meta) at (0,-4.9) {Metaclasificador\\Predicción final};
     \draw[flujo] (x.south) -- ++(0,-0.4) -| (h1.north);
     \draw[flujo] (x) -- (h2);
     \draw[flujo] (x.south) -- ++(0,-0.4) -| (h3.north);
@@ -215,7 +215,7 @@ En el esquema de cascading descrito en el texto, una etapa posterior recibe pred
     \node[dato] (x) at (-4.5,0) {Características $x$};
     \node[modelo] (h) at (-0.7,0) {Clasificador\\previo $h$};
     \node[dato,text width=3cm] (z) at (3.6,0) {Entrada ampliada\\$(x,h(x))$};
-    \node[mezcla] (sig) at (3.6,-1.8) {Clasificador siguiente\\Predicción final};
+    \node[mezcla] (sig) at (3.6,-2) {Clasificador siguiente\\Predicción final};
     \draw[flujo] (x) -- (h);
     \draw[flujo] (h) -- (z);
     \draw[flujo] (x.north) -- ++(0,1) -| (z.north);
