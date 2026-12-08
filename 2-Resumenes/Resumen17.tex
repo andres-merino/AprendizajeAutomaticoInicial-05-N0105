@@ -1,0 +1,257 @@
+\documentclass[a4,11pt]{aleph-notas}
+
+% Síntesis adaptada de «Minería de datos: modelos y algoritmos»,
+% capítulo 15, páginas 251--261 del PDF proporcionado por el docente.
+% Los diagramas se construyen en TikZ; no requieren imágenes externas.
+
+% -- Paquetes adicionales
+\usepackage{enumitem}
+\usepackage{aleph-comandos}
+\usepackage{array,booktabs}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+
+% -- Datos
+\institucion{Facultad de Ciencias Exactas, Naturales y Ambientales}
+\carrera{Ciencia de Datos}
+\asignatura{Aprendizaje Automático Inicial}
+\tema{Resumen no. 17: Combinación de clasificadores y bosques aleatorios}
+\autor{Andrés Merino}
+\fecha{Periodo 2026-2}
+
+\logouno[0.14\textwidth]{Logos/logoPUCE_04_ac}
+\definecolor{colortext}{HTML}{0030A1}
+\definecolor{azul}{HTML}{0030A1}
+\definecolor{verde}{HTML}{308040}
+\definecolor{naranja}{HTML}{A65E00}
+\definecolor{colordef}{HTML}{0030A1}
+\fuente{montserrat}
+
+% -- Estilo de los diagramas
+\setlist[itemize]{leftmargin=*}
+\tikzset{
+    dato/.style={draw=azul,fill=azul!6,rounded corners=2pt,
+        align=center,font=\small,minimum height=0.8cm,text width=2.5cm},
+    modelo/.style={draw=verde,fill=verde!8,rounded corners=2pt,
+        align=center,font=\small,minimum height=0.8cm,text width=2.5cm},
+    mezcla/.style={draw=naranja,fill=naranja!8,rounded corners=2pt,
+        align=center,font=\small,minimum height=0.8cm,text width=3.3cm},
+    flujo/.style={-{Latex[length=2mm]},thick,draw=azul},
+    nota/.style={font=\footnotesize,align=center}
+}
+
+\begin{document}
+
+\encabezado
+
+\section{Combinar decisiones}
+
+Un clasificador combinado reúne las predicciones de varios \textbf{clasificadores base} para obtener una decisión final. Los modelos pueden usar el mismo algoritmo con diferentes datos de entrenamiento, distintas variables candidatas o algoritmos diferentes.
+
+La combinación puede mejorar el desempeño cuando los modelos son útiles y sus errores no coinciden siempre. Si todos predicen lo mismo, también conservarán los errores compartidos; agregar modelos no garantiza mejorar.
+
+\subsection*{Votación y promedio de probabilidades}
+
+En una votación por mayoría, cada modelo emite una clase y se elige la más votada. Si $h_b(x)$ es la predicción del modelo $b$, entonces
+\[
+    \hat y(x)=\operatorname*{arg\,max}_{k}
+    \sum_{b=1}^{B}\mathbf{1}\{h_b(x)=k\}.
+\]
+Los empates requieren una regla fija. En una votación ponderada se asignan pesos a las contribuciones. Otra opción es promediar las probabilidades estimadas de cada clase y elegir la de mayor promedio, usando probabilidades comparables entre modelos.
+
+\begin{center}
+    \begin{tabular}{cccccc}
+        \toprule
+        Caso & Clase real & $h_1$ & $h_2$ & $h_3$ & Mayoría \\
+        \midrule
+        1 & Azul & Azul & Verde & Azul & Azul \\
+        2 & Verde & Azul & Verde & Verde & Verde \\
+        3 & Azul & Verde & Verde & Azul & Verde \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+En los dos primeros casos, la mayoría corrige un error individual; en el tercero, la mayoría se equivoca. La diversidad importa junto con la calidad de los clasificadores.
+
+\section{Bagging: variar los datos y combinar}
+
+\textit{Bagging} significa \textit{bootstrap aggregating}. A partir de entrenamiento $D$, con $N$ observaciones, se generan muestras con reemplazo, normalmente de tamaño $N$. Cada muestra permite entrenar un modelo distinto, sin depender de las predicciones de los anteriores.
+
+Por ejemplo, si $D=\{1,2,3,4,5,6\}$ identifica seis observaciones, una muestra bootstrap podría ser $(1,1,3,4,4,6)$. Repite algunas observaciones y deja fuera otras; no es una partición de $D$ en grupos disjuntos.
+
+\begin{center}
+\begin{tikzpicture}
+    \node[dato] (d) at (0,0) {Entrenamiento $D$};
+    \node[dato] (d1) at (-4,-1.7) {Muestra $D_1$};
+    \node[dato] (d2) at (0,-1.7) {Muestra $D_2$};
+    \node[dato] (db) at (4,-1.7) {Muestra $D_B$};
+    \node[nota,text width=2.5cm] at (4,0) {Muestreo con reemplazo};
+    \node[modelo] (h1) at (-4,-3) {Clasificador $h_1$};
+    \node[modelo] (h2) at (0,-3) {Clasificador $h_2$};
+    \node[modelo] (hb) at (4,-3) {Clasificador $h_B$};
+    \node[mezcla] (comb) at (0,-4.7) {Combinar predicciones};
+    \node[nota] at (2,-3) {$\cdots$};
+    \draw[flujo] (d.south) -- ++(0,-0.45) -| (d1.north);
+    \draw[flujo] (d.south) -- (d2.north);
+    \draw[flujo] (d.south) -- ++(0,-0.45) -| (db.north);
+    \draw[flujo] (d1) -- (h1);
+    \draw[flujo] (d2) -- (h2);
+    \draw[flujo] (db) -- (hb);
+    \draw[flujo] (h1.south) -- ++(0,-0.5) -| (comb.north west);
+    \draw[flujo] (h2) -- (comb);
+    \draw[flujo] (hb.south) -- ++(0,-0.5) -| (comb.north east);
+\end{tikzpicture}
+\end{center}
+
+Los modelos pueden entrenarse en paralelo. Bagging suele reducir la varianza de modelos sensibles a cambios en los datos, como los árboles; no exige que todos los árboles sean pequeños o poco precisos. En clasificación se combinan clases o probabilidades; en regresión, se promedian predicciones numéricas.
+
+\subsection*{Estimación fuera de bolsa: OOB}
+
+Para una observación de entrenamiento, se reúnen únicamente las predicciones de los modelos cuyas muestras bootstrap no la incluyeron. Esa predicción combinada se compara con su etiqueta real, y el procedimiento se repite para las observaciones con predicción OOB disponible.
+
+No se trata simplemente de promediar errores individuales de árboles. OOB es una estimación interna basada en observaciones excluidas de cada muestra; en el curso se mantiene además la partición train/test. Las observaciones de test no se incorporan a las muestras bootstrap.
+
+\section{Bosques aleatorios: bagging de árboles y atributos aleatorios}
+
+Un bosque aleatorio combina árboles entrenados con muestras bootstrap y añade una segunda fuente de diversidad: en \textbf{cada división} de un árbol se considera un subconjunto aleatorio de características candidatas. Entre ellas se busca la mejor regla de división.
+
+\begin{center}
+\begin{tikzpicture}
+    \node[dato,text width=4.2cm] (todo) at (0,0)
+        {Características disponibles\\$x_1,x_2,x_3,x_4,x_5,x_6$};
+    \node[dato,text width=3.3cm] (a) at (-3.3,-1.7)
+        {Nodo de un árbol\\Candidatas: $x_1,x_3,x_5$};
+    \node[dato,text width=3.3cm] (b) at (3.3,-1.7)
+        {Otro nodo\\Candidatas: $x_2,x_4,x_6$};
+    \node[modelo,text width=3.3cm] (ra) at (-3.3,-3.2)
+        {Elegir la mejor división\\entre esas candidatas};
+    \node[modelo,text width=3.3cm] (rb) at (3.3,-3.2)
+        {Elegir la mejor división\\entre esas candidatas};
+    \draw[flujo] (todo) -- (a);
+    \draw[flujo] (todo) -- (b);
+    \draw[flujo] (a) -- (ra);
+    \draw[flujo] (b) -- (rb);
+\end{tikzpicture}
+\end{center}
+
+El subconjunto candidato puede cambiar de un nodo a otro; no se fija necesariamente una única lista de variables para todo el árbol. Esto reduce la tendencia a que todos los árboles utilicen las mismas variables dominantes y produzcan errores muy correlacionados.
+
+\begin{itemize}
+    \item \texttt{n\_estimators}: número de árboles que se combinan.
+    \item \texttt{max\_features}: cantidad de características candidatas por división.
+    \item \texttt{max\_depth} y \texttt{min\_samples\_leaf}: controles de complejidad de cada árbol.
+\end{itemize}
+
+Como idea general puede usarse una votación. En \texttt{RandomForestClassifier} de scikit-learn se promedian las probabilidades de clase estimadas por los árboles y se elige la clase con mayor promedio; no debe confundirse con votar únicamente sus etiquetas finales.
+
+Para explorar la importancia de una variable, se puede comparar el desempeño antes y después de permutar sus valores en datos de evaluación no usados para ajustar el modelo. Si se utiliza esa información para seleccionar variables, el análisis debe quedar dentro de entrenamiento, sin consultar test para decidir. Una caída de desempeño indica dependencia predictiva de esa variable, no una relación causal.
+
+\section{Boosting: construir correcciones sucesivas}
+
+En boosting, los clasificadores se entrenan \textbf{secuencialmente}: cada etapa depende de lo aprendido por las anteriores. Se combinan modelos sencillos para mejorar progresivamente una función de predicción.
+
+El ejemplo del texto corresponde a \textbf{AdaBoost}: inicialmente se asigna el mismo peso a las observaciones y luego se aumenta el peso relativo de las mal clasificadas para orientar la siguiente etapa. Las predicciones finales se combinan con pesos que dependen del desempeño de los clasificadores.
+
+\begin{center}
+\begin{tikzpicture}
+    \node[dato] (d1) at (-4,0) {$D$ con pesos\\iniciales};
+    \node[dato] (d2) at (0,0) {$D$ con pesos\\actualizados};
+    \node[dato] (d3) at (4,0) {$D$ con nuevos\\pesos};
+    \node[modelo] (h1) at (-4,-1.6) {$h_1$};
+    \node[modelo] (h2) at (0,-1.6) {$h_2$};
+    \node[modelo] (h3) at (4,-1.6) {$h_3$};
+    \node[mezcla] (comb) at (0,-3.5) {Combinación ponderada\\de $h_1,h_2,h_3$};
+    \draw[flujo] (d1) -- (h1);
+    \draw[flujo] (d2) -- (h2);
+    \draw[flujo] (d3) -- (h3);
+    \draw[flujo] (h1.east) -- ++(0.6,0) |- (d2.west);
+    \draw[flujo] (h2.east) -- ++(0.6,0) |- (d3.west);
+    \draw[flujo] (h1.south) -- ++(0,-0.7) -| (comb.north west);
+    \draw[flujo] (h2) -- (comb);
+    \draw[flujo] (h3.south) -- ++(0,-0.7) -| (comb.north east);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Gradient Boosting}, utilizado en el notebook de clase, sigue otra construcción: añade modelos que aproximan correcciones indicadas por el gradiente negativo de una función de pérdida. No consiste en aplicar sin cambios la reponderación de AdaBoost. Una actualización aditiva puede escribirse como
+\[
+    F_t(x)=F_{t-1}(x)+\eta\,g_t(x),
+\]
+donde $g_t$ es la corrección de la etapa $t$ y $\eta$ es la tasa de aprendizaje. En clasificación, $F_t$ puede ser una puntuación que después se transforma en probabilidades; no se interpreta directamente como una etiqueta.
+
+El número de etapas, su complejidad y la tasa de aprendizaje influyen en el desempeño. No existe una garantía de que cada etapa mejore todas las predicciones ni de que los pesos de los clasificadores disminuyan siempre. Para elegir configuraciones se usa validación cruzada dentro de train; test no se observa en cada etapa ni decide cuándo detener el entrenamiento.
+
+\section{Aprender a combinar: stacking y cascading}
+
+\subsection*{Stacking}
+
+Stacking utiliza las salidas de varios clasificadores como entradas de un \textbf{metaclasificador}, que aprende a combinarlas. Los modelos base pueden ser distintos, por ejemplo, un árbol, un SVM y una red neuronal. La combinación se aprende, en lugar de fijarse como una mayoría simple.
+
+\begin{center}
+\begin{tikzpicture}
+    \node[dato] (x) at (0,0) {Características $x$};
+    \node[modelo] (h1) at (-4,-1.6) {Árbol};
+    \node[modelo] (h2) at (0,-1.6) {SVM};
+    \node[modelo] (h3) at (4,-1.6) {Red neuronal};
+    \node[dato,text width=4.2cm] (z) at (0,-3.2)
+        {Salidas de los modelos\\$z=(h_1(x),h_2(x),h_3(x))$};
+    \node[mezcla] (meta) at (0,-4.7) {Metaclasificador\\Predicción final};
+    \draw[flujo] (x.south) -- ++(0,-0.4) -| (h1.north);
+    \draw[flujo] (x) -- (h2);
+    \draw[flujo] (x.south) -- ++(0,-0.4) -| (h3.north);
+    \draw[flujo] (h1.south) -- ++(0,-0.5) -| (z.north west);
+    \draw[flujo] (h2) -- (z);
+    \draw[flujo] (h3.south) -- ++(0,-0.5) -| (z.north east);
+    \draw[flujo] (z) -- (meta);
+\end{tikzpicture}
+\end{center}
+
+Para entrenar el metaclasificador sin fuga de información, sus entradas se obtienen mediante predicciones fuera de pliegue dentro de train: cada observación recibe predicciones de modelos base que no se ajustaron con ella. Después se reajustan los modelos base con todo train para predecir datos nuevos. Test queda reservado para evaluar el sistema completo.
+
+\subsection*{Cascading}
+
+En el esquema de cascading descrito en el texto, una etapa posterior recibe predicciones previas \textbf{junto con las características originales} y, cuando corresponda, otra información producida por las etapas anteriores. La distinción principal con el stacking básico presentado aquí es qué información se transfiere.
+
+\begin{center}
+\begin{tikzpicture}
+    \node[dato] (x) at (-4.5,0) {Características $x$};
+    \node[modelo] (h) at (-0.7,0) {Clasificador\\previo $h$};
+    \node[dato,text width=3cm] (z) at (3.6,0) {Entrada ampliada\\$(x,h(x))$};
+    \node[mezcla] (sig) at (3.6,-1.8) {Clasificador siguiente\\Predicción final};
+    \draw[flujo] (x) -- (h);
+    \draw[flujo] (h) -- (z);
+    \draw[flujo] (x.north) -- ++(0,1) -| (z.north);
+    \node[nota] at (-0.4,1.8) {Conservar también las características originales};
+    \draw[flujo] (z) -- (sig);
+\end{tikzpicture}
+\end{center}
+
+Las salidas usadas para entrenar una etapa posterior también deben generarse sin que el modelo previo haya visto la etiqueta de esa observación durante su ajuste. Stacking y cascading se presentan aquí de manera conceptual; no se requiere implementarlos en la actividad práctica.
+
+\section{Comparación y evaluación}
+
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.1cm}
+                >{\raggedright\arraybackslash}p{4.7cm}
+                >{\raggedright\arraybackslash}p{5.2cm}}
+    \toprule
+    Método & Qué cambia entre modelos & Cómo se combinan \\
+    \midrule
+    Bagging & Muestras bootstrap de train. & Votación o promedio de probabilidades. \\
+    Bosque aleatorio & Bootstrap y atributos candidatos por nodo. & Agregación de predicciones de los árboles. \\
+    Boosting & La nueva etapa depende de errores o correcciones previas. & Combinación ponderada o aditiva según el algoritmo. \\
+    Stacking & Modelos base y sus predicciones fuera de pliegue. & Un metaclasificador aprende a combinar las salidas. \\
+    Cascading & La información disponible se amplía entre etapas. & La etapa siguiente usa características y salidas previas. \\
+    \bottomrule
+\end{tabular}
+\end{center}
+
+La independencia entre ajustes en bagging permite entrenar modelos en paralelo; en boosting hay dependencia entre etapas. En stacking, primero deben obtenerse las salidas de los modelos base para entrenar el metaclasificador. Estas diferencias no equivalen a separar métodos que siempre usan el mismo algoritmo de métodos que siempre usan algoritmos distintos.
+
+La combinación aumenta el costo de entrenamiento, memoria y predicción, y puede dificultar la interpretación. El beneficio debe comprobarse frente a un modelo individual usando las mismas particiones y métricas. En el curso:
+\begin{enumerate}[leftmargin=*]
+    \item Separar únicamente entrenamiento y prueba antes de aprender transformaciones.
+    \item Comparar y ajustar configuraciones dentro de entrenamiento, sin consultar prueba.
+    \item Fijar el sistema y calcular las métricas primero en train y luego en test.
+    \item Interpretar errores y costos, sin asumir que más modelos implican mejor generalización.
+\end{enumerate}
+
+\end{document}

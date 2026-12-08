@@ -87,7 +87,7 @@ En esta actividad se presentarán mediante clase magistral y ejercicio práctico
     Presentación de conceptos clave:
     \begin{itemize}
         \item Regularización: L1 (Lasso), L2 (Ridge) y Dropout (desactivación aleatoria de neuronas).
-        \item Early stopping como estrategia para evitar el sobreajuste (detener entrenamiento cuando validation loss deja de mejorar).
+        \item Detención anticipada por falta de mejora de la pérdida de entrenamiento; en este ejemplo se observa convergencia, sin usar prueba ni afirmar que el criterio detecta sobreajuste.
         \item Diferentes optimizadores: SGD (Stochastic Gradient Descent), Adam (Adaptive Moment Estimation), RMSProp, y sus características.
         \item Learning rate adaptativo y su impacto en la convergencia del entrenamiento.
     \end{itemize}
@@ -103,7 +103,7 @@ En esta actividad se presentarán mediante clase magistral y ejercicio práctico
         \item Configurar y entrenar una red neuronal básica.
         \item Aplicar técnicas de regularización y evaluar resultados.
         \item Comparar el rendimiento utilizando diferentes optimizadores.
-        \item Implementar early stopping y observar su impacto en el sobreajuste.
+        \item Implementar early stopping con \texttt{monitor='loss'} y distinguir la detención por convergencia de la evaluación de generalización.
     \end{itemize}
     
     

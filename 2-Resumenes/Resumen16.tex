@@ -1,0 +1,306 @@
+\documentclass[a4,11pt]{aleph-notas}
+
+% -- Paquetes adicionales
+\usepackage{enumitem}
+\usepackage{aleph-comandos}
+\usepackage{booktabs}
+\usepackage[spanish, ruled, vlined, onelanguage]{algorithm2e}
+\usepackage{tikz}
+
+% -- Datos
+\institucion{Facultad de Ciencias Exactas, Naturales y Ambientales}
+\carrera{Ciencia de Datos}
+\asignatura{Aprendizaje Automático Inicial}
+\tema{Resumen no. 16: Árboles de decisión}
+\autor{Andrés Merino}
+\fecha{Periodo 2026-2}
+
+\logouno[0.14\textwidth]{Logos/logoPUCE_04_ac}
+\definecolor{colortext}{HTML}{0030A1}
+\definecolor{azul}{HTML}{0030A1}
+\definecolor{verde}{HTML}{308040}
+\definecolor{colordef}{HTML}{0030A1}
+\fuente{montserrat}
+
+% -- Comandos adicionales
+\setlist[enumerate]{label=\roman*.}
+\SetAlCapFnt{\normalfont\bfseries}
+\SetAlgoCaptionSeparator{\par\nobreak}
+\SetAlCapNameFnt{\unskip\itshape}
+\SetKwInOut{Input}{Entrada}
+\SetKwInOut{Output}{Salida}
+\newcommand{\grupo}[2]{%
+    \begin{tikzpicture}[baseline=-0.5ex]
+        \foreach \i in {1,...,#1}
+            \fill[azul] ({0.28*\i},0) circle (2.5pt);
+        \foreach \i in {1,...,#2}
+            \fill[verde] ({0.28*(#1+\i)},0) circle (2.5pt);
+    \end{tikzpicture}%
+}
+
+\begin{document}
+
+\encabezado
+
+\section*{Árboles de decisión}
+
+Un árbol de decisión divide los datos mediante reglas sobre sus características. Cada nodo interno contiene una regla, cada rama corresponde a uno de sus resultados y cada hoja asigna una clase. Para elegir una división, buscamos que los grupos resultantes tengan menor mezcla de clases que el grupo original.
+
+\section{Entropía}
+
+La entropía mide la incertidumbre o impureza de un conjunto de datos. Cuanto mayor sea la mezcla de clases, mayor será su entropía; si todos los elementos pertenecen a la misma clase, la entropía será cero.
+
+Para un conjunto $S$ con $c$ clases, definimos
+\[
+    H(S)=-\sum_{i=1}^{c}p_i\log_2(p_i),
+    \qquad p_i=\frac{\text{número de elementos de la clase }i}{|S|}.
+\]
+Usamos la convención $0\log_2(0)=0$. El término $-\log_2(p_i)$ representa la información asociada a observar la clase $i$, y la entropía es su promedio ponderado. Al usar logaritmos en base dos, se expresa en bits. Con dos clases, el máximo es $1$ bit y se alcanza cuando ambas tienen proporción $1/2$.
+
+\subsection*{Ejemplo: un grupo equilibrado y otro no equilibrado}
+
+Consideremos dos grupos de diez elementos, con clases \textcolor{azul}{azul} y \textcolor{verde}{verde}:
+\begin{center}
+    \begin{tabular}{lccc}
+        \toprule
+        Grupo & Azules & Verdes & Distribución \\
+        \midrule
+        Equilibrado & 5 & 5 & \grupo{5}{5} \\
+        No equilibrado & 9 & 1 & \grupo{9}{1} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Para el grupo equilibrado,
+\[
+    H(S_{\mathrm{eq}})
+    =-\frac{5}{10}\log_2\!\left(\frac{5}{10}\right)
+     -\frac{5}{10}\log_2\!\left(\frac{5}{10}\right)
+    =1.
+\]
+Para el grupo no equilibrado,
+\[
+    H(S_{\mathrm{neq}})
+    =-\frac{9}{10}\log_2\!\left(\frac{9}{10}\right)
+     -\frac{1}{10}\log_2\!\left(\frac{1}{10}\right)
+    \approx 0{,}4690.
+\]
+El segundo grupo tiene menor incertidumbre porque predomina una clase. Todavía no es puro: contiene un elemento verde.
+
+\section{Entropía ponderada e información ganada}
+
+Al dividir $S$ mediante una característica $A$, obtenemos grupos $S_v$, uno por cada resultado $v$ de la división. Su entropía ponderada es
+\[
+    H_{\mathrm{pond}}(S,A)
+    =\sum_{v\in\operatorname{Valores}(A)}\frac{|S_v|}{|S|}H(S_v).
+\]
+Cada entropía se multiplica por la proporción de elementos del grupo correspondiente. Los pesos suman uno; solo cuando los grupos tienen igual tamaño coincide con el promedio simple de sus entropías.
+
+La \textbf{información ganada} es la reducción de entropía producida por la división:
+\[
+    IG(S,A)=H(S)-H_{\mathrm{pond}}(S,A).
+\]
+Una ganancia mayor indica una mayor reducción de la impureza. En una división binaria, $A$ puede representar una regla como $x_j\leq t$, cuyos resultados son verdadero y falso.
+
+\subsection*{Grupo original: cinco azules y cinco verdes}
+
+Partimos de un conjunto $S$ con diez elementos:
+\begin{center}
+    \grupo{5}{5}
+\end{center}
+Como las clases están equilibradas, $H(S)=1$. Comparemos dos formas de dividir exactamente esos diez elementos.
+
+\subsection*{Caso 1: dos grupos equilibrados en clases}
+
+\begin{center}
+    \begin{tabular}{lcccc}
+        \toprule
+        Grupo & Azules & Verdes & Tamaño & Distribución \\
+        \midrule
+        $S_1$ & 2 & 2 & 4 & \grupo{2}{2} \\
+        $S_2$ & 3 & 3 & 6 & \grupo{3}{3} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Los grupos tienen distinto tamaño, pero ambos conservan la misma proporción de clases:
+\begin{align*}
+    H(S_1)&=-\frac{2}{4}\log_2\!\left(\frac{2}{4}\right)
+             -\frac{2}{4}\log_2\!\left(\frac{2}{4}\right)=1,\\
+    H(S_2)&=-\frac{3}{6}\log_2\!\left(\frac{3}{6}\right)
+             -\frac{3}{6}\log_2\!\left(\frac{3}{6}\right)=1.
+\end{align*}
+Por lo tanto,
+\[
+    H_{\mathrm{pond},1}=\frac{4}{10}(1)+\frac{6}{10}(1)=1,
+    \qquad IG_1=1-1=0.
+\]
+La división no aporta información sobre la clase: conocer el grupo no cambia las proporciones azul y verde.
+
+\subsection*{Caso 2: dos grupos con las clases mejor separadas}
+
+\begin{center}
+    \begin{tabular}{lcccc}
+        \toprule
+        Grupo & Azules & Verdes & Tamaño & Distribución \\
+        \midrule
+        $S_1$ & 4 & 1 & 5 & \grupo{4}{1} \\
+        $S_2$ & 1 & 4 & 5 & \grupo{1}{4} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Ahora predomina una clase distinta en cada grupo:
+\begin{align*}
+    H(S_1)&=-\frac{4}{5}\log_2\!\left(\frac{4}{5}\right)
+             -\frac{1}{5}\log_2\!\left(\frac{1}{5}\right)\approx 0{,}7219,\\
+    H(S_2)&=-\frac{1}{5}\log_2\!\left(\frac{1}{5}\right)
+             -\frac{4}{5}\log_2\!\left(\frac{4}{5}\right)\approx 0{,}7219.
+\end{align*}
+La entropía ponderada y la ganancia son
+\[
+    H_{\mathrm{pond},2}
+    =\frac{5}{10}H(S_1)+\frac{5}{10}H(S_2)
+    \approx 0{,}7219,
+\]
+\[
+    IG_2=H(S)-H_{\mathrm{pond},2}
+    \approx 1-0{,}7219=0{,}2781.
+\]
+Esta división es preferible a la del caso 1 porque reduce la mezcla de clases. El objetivo no es equilibrar las clases dentro de cada grupo, sino obtener grupos más puros. Si un grupo contuviera los cinco azules y el otro los cinco verdes, la entropía ponderada sería cero y la ganancia sería $1$ bit.
+
+\section{Índice de Gini}
+
+El índice de Gini es otra medida de impureza:
+\[
+    G(S)=1-\sum_{i=1}^{c}p_i^2.
+\]
+Representa la probabilidad de que dos clases elegidas de manera independiente según las proporciones de $S$ sean distintas. Si el conjunto es puro, $G(S)=0$. Para $c$ clases, su máximo es $1-1/c$, alcanzado cuando todas tienen la misma proporción; con dos clases, el máximo es $0{,}5$.
+
+En el grupo de cinco azules y cinco verdes,
+\[
+    G(S)=1-\left(\frac{5}{10}\right)^2-\left(\frac{5}{10}\right)^2=0{,}5.
+\]
+Para comparar divisiones, también ponderamos la impureza por el tamaño de los grupos. En el caso 1, ambos conservan Gini $0{,}5$, de modo que
+\[
+    G_{\mathrm{pond},1}=\frac{4}{10}(0{,}5)+\frac{6}{10}(0{,}5)=0{,}5.
+\]
+En el caso 2, cada grupo tiene Gini $1-(4/5)^2-(1/5)^2=0{,}32$, por lo que
+\[
+    G_{\mathrm{pond},2}=\frac{5}{10}(0{,}32)+\frac{5}{10}(0{,}32)=0{,}32.
+\]
+La reducción de Gini es $0$ en el caso 1 y $0{,}18$ en el caso 2. Ambos criterios prefieren aquí la segunda división. La información ganada se calcula con entropía; la reducción de Gini utiliza otra medida de impureza y no se expresa en bits.
+
+\section{Construcción de un árbol de decisión}
+
+En cada nodo, el árbol compara divisiones candidatas usando solo los datos de entrenamiento que llegan a ese nodo. Al usar entropía, elige la división válida con mayor información ganada y repite el procedimiento en los grupos resultantes hasta que se cumplan los criterios de parada.
+
+Consideremos los siguientes criterios:
+\begin{itemize}[leftmargin=*]
+    \item $C_p$: cuándo detener el crecimiento, por ejemplo, al alcanzar la profundidad máxima o tener pocas observaciones.
+    \item $C_s$: qué nodo pendiente procesar a continuación.
+    \item $C_d$: qué divisiones son válidas y cuál elegir según la reducción de impureza.
+    \item $C_c$: qué clase asignar a una hoja, por ejemplo, la mayoritaria entre sus observaciones; los empates se resuelven con una regla fija.
+\end{itemize}
+
+\begin{algorithm}[H]
+    \caption{Construcción de un árbol de decisión para clasificación}
+    \Input{Conjunto de entrenamiento $D$ y criterios $C_p$, $C_s$, $C_d$ y $C_c$}
+    \Output{Árbol de decisión $T$}
+    Crear $T$ con una única hoja raíz que contiene $D$\;
+    Etiquetar la raíz según $C_c$\;
+    $p\leftarrow\{\text{raíz}\}$ \tcp*{Nodos pendientes}
+    \While{$p\neq\varnothing$}{
+        Seleccionar un nodo $q$ de $p$ según $C_s$\;
+        Eliminar $q$ de $p$\;
+        \If{$q$ no cumple un criterio de parada $C_p$ y admite una división válida según $C_d$}{
+            Elegir la mejor división de $q$ según $C_d$\;
+            Crear los grupos hijos $q_1,\ldots,q_r$\;
+            Sustituir la hoja $q$ por un nodo interno con la regla elegida\;
+            Etiquetar cada hijo según $C_c$\;
+            Añadir los hijos a $p$\;
+        }
+    }
+    \Return{$T$}
+\end{algorithm}
+
+Si un nodo es puro, no es necesario seguir dividiéndolo. Si una división no es válida según los criterios definidos, el nodo permanece como hoja. Para predecir una observación nueva, se siguen las reglas desde la raíz hasta una hoja y se devuelve su clase.
+
+\section{Ejemplo final: elegir entre dos variables}
+
+Tenemos diez objetos, cinco azules y cinco verdes. Queremos predecir la clase a partir de dos variables: \textbf{forma} y \textbf{tamaño}. El color es la etiqueta que queremos predecir, no una variable de entrada.
+
+\begin{center}
+    \begin{tabular}{clll}
+        \toprule
+        Objeto & Forma & Tamaño & Clase \\
+        \midrule
+        1  & Círculo  & Grande  & \textcolor{azul}{Azul} \\
+        2  & Círculo  & Grande  & \textcolor{azul}{Azul} \\
+        3  & Círculo  & Pequeño & \textcolor{azul}{Azul} \\
+        4  & Círculo  & Pequeño & \textcolor{azul}{Azul} \\
+        5  & Cuadrado & Grande  & \textcolor{azul}{Azul} \\
+        6  & Círculo  & Grande  & \textcolor{verde}{Verde} \\
+        7  & Cuadrado & Grande  & \textcolor{verde}{Verde} \\
+        8  & Cuadrado & Pequeño & \textcolor{verde}{Verde} \\
+        9  & Cuadrado & Pequeño & \textcolor{verde}{Verde} \\
+        10 & Cuadrado & Pequeño & \textcolor{verde}{Verde} \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+La entropía inicial es $H(S)=1$. Evaluemos cada variable con los mismos diez objetos.
+
+\subsection*{Dividir según la forma}
+
+Los círculos incluyen cuatro azules y un verde; los cuadrados, un azul y cuatro verdes. Es la división del caso 2:
+\[
+    H(S_{\text{círculo}})=H(S_{\text{cuadrado}})\approx 0{,}7219.
+\]
+Por lo tanto,
+\[
+    H_{\mathrm{pond}}(S,\text{forma})
+    =\frac{5}{10}H(S_{\text{círculo}})+\frac{5}{10}H(S_{\text{cuadrado}})
+    \approx 0{,}7219,
+\]
+\[
+    IG(S,\text{forma})\approx 1-0{,}7219=0{,}2781.
+\]
+
+\subsection*{Dividir según el tamaño}
+
+Los objetos grandes incluyen tres azules y dos verdes; los pequeños, dos azules y tres verdes:
+\begin{align*}
+    H(S_{\text{grande}})
+    &=-\frac{3}{5}\log_2\!\left(\frac{3}{5}\right)
+      -\frac{2}{5}\log_2\!\left(\frac{2}{5}\right)\approx 0{,}9710,\\
+    H(S_{\text{pequeño}})
+    &=-\frac{2}{5}\log_2\!\left(\frac{2}{5}\right)
+      -\frac{3}{5}\log_2\!\left(\frac{3}{5}\right)\approx 0{,}9710.
+\end{align*}
+Así,
+\[
+    H_{\mathrm{pond}}(S,\text{tamaño})
+    =\frac{5}{10}H(S_{\text{grande}})+\frac{5}{10}H(S_{\text{pequeño}})
+    \approx 0{,}9710,
+\]
+\[
+    IG(S,\text{tamaño})\approx 1-0{,}9710=0{,}0290.
+\]
+
+\subsection*{Comparación y elección}
+
+\begin{center}
+    \begin{tabular}{lcc}
+        \toprule
+        Variable & Entropía ponderada & Información ganada \\
+        \midrule
+        Forma & $0{,}7219$ & $0{,}2781$ \\
+        Tamaño & $0{,}9710$ & $0{,}0290$ \\
+        \bottomrule
+    \end{tabular}
+\end{center}
+
+Elegimos \textbf{forma} para la primera división porque produce mayor información ganada. Si detuviéramos el árbol en ese punto, la hoja de círculos predeciría azul y la de cuadrados predeciría verde, según la clase mayoritaria. La elección se basa en estos datos de entrenamiento; por sí sola no demuestra el desempeño con datos nuevos.
+
+\end{document}

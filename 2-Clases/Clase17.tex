@@ -30,7 +30,7 @@
 \institucion{Facultad de Ciencias Exactas, Naturales y Ambientales}
 \carrera{Ciencia de Datos}
 \asignatura{Aprendizaje Automático Inicial}
-\tema{Clase 17: Árboles de decisión y métodos combinados}
+\tema{Clase 17: Combinación de clasificadores y bosques aleatorios}
 \autor{Andrés Merino}
 \fecha{Periodo 2026-2}
 
@@ -74,68 +74,80 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \paragraph{Pregunta inicial:} 
-¿Por qué combinar varios modelos puede mejorar el rendimiento de un modelo de aprendizaje automático?  
+Si tres clasificadores se equivocan en observaciones distintas, ¿qué puede aportar combinar sus predicciones y qué ocurre si todos cometen los mismos errores?
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section*{Desarrollo}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
-\subsection*{Actividad 1: Clase magistral sobre métodos combinados}  
+\subsection*{Actividad 1: Combinación de clasificadores}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
 
 
-En esta actividad, los estudiantes conocerán las bases teóricas y conceptuales de los métodos combinados en aprendizaje automático: bagging, boosting y bosques aleatorios. Se destacará cómo estos métodos combinan múltiples modelos individuales para mejorar la precisión, reducir la varianza y manejar problemas de sobreajuste. Se usarán ejemplos y discusiones guiadas para consolidar los conceptos.
+En esta actividad, los estudiantes analizarán cómo combinar las predicciones de varios clasificadores y por qué la diversidad de sus errores puede mejorar el resultado conjunto, usando los esquemas del Resumen17 como apoyo.
 
 \paragraph{¿Cómo lo haremos?}  
 \begin{itemize}[leftmargin=*]  
     \item \textbf{Exposición teórica: }
     Presentación de los conceptos clave:
     \begin{itemize}  
-        \item \textbf{Bagging (Bootstrap Aggregating):} Cómo se generan múltiples modelos a partir de muestras bootstrap para reducir la varianza. Se destacará el uso de árboles de decisión como modelo base.
-        \item \textbf{Boosting:} Explicación del aprendizaje secuencial, donde cada modelo corrige los errores de los anteriores.
-        \item \textbf{Bosques aleatorios:} Introducción a la técnica de combinación de árboles de decisión, resaltando el uso de selección aleatoria de atributos para mejorar la generalización.
+        \item \textbf{Clasificadores base y combinación:} Votación por mayoría y promedio de probabilidades, diferenciando las predicciones individuales de la decisión final.
+        \item \textbf{Diversidad:} Ejemplos de errores complementarios y errores compartidos para explicar por qué combinar no garantiza mejorar.
+        \item \textbf{Construcción del conjunto:} Muestreo con reemplazo en bagging, selección aleatoria de atributos en bosques aleatorios y dependencia entre etapas en boosting.
     \end{itemize}  
 
 \end{itemize}  
 
+\paragraph{Material de apoyo:}
+Consultar el \href{https://github.com/andres-merino/AprendizajeAutomaticoInicial-05-N0105/blob/main/2-Resumenes/Resumen17.tex}{Resumen17: Combinación de clasificadores y bosques aleatorios}, con esquemas de los métodos y una comparación de la información que utiliza cada uno.
+
 \paragraph{Verificación de aprendizaje:}  
 \begin{itemize}[leftmargin=*]  
-    \item ¿Qué diferencias fundamentales existen entre bagging y boosting?  
+    \item ¿Qué decisión produce una votación de tres clasificadores y cómo cambia si se promedian sus probabilidades?
     \item ¿Cómo ayudan los bosques aleatorios a reducir el sobreajuste en comparación con un único árbol de decisión?  
-    \item ¿Cuáles son las principales ventajas de combinar múltiples modelos en problemas de aprendizaje automático?  
+    \item ¿Por qué combinar clasificadores con errores similares puede aportar poco frente a usar uno solo?
 \end{itemize}  
 
-\subsection*{Actividad 2: Bosques Aleatorios}
+\subsection*{Actividad 2: De bagging a los bosques aleatorios}
 
-En esta actividad, los estudiantes implementarán un modelo de bosques aleatorios para explorar cómo combina múltiples árboles de decisión para reducir la varianza y mejorar la precisión. Se analizará el impacto de los hiperparámetros, como el número de estimadores y la selección aleatoria de atributos, en el rendimiento del modelo.
+En esta actividad, los estudiantes relacionarán el muestreo bootstrap de bagging con la construcción de varios árboles y la selección aleatoria de atributos candidatos en cada división de un bosque aleatorio, interpretando el efecto de combinar árboles menos correlacionados.
 
 \paragraph{¿Cómo lo haremos?}  
 \begin{itemize}[leftmargin=*]
     \item \textbf{Implementación práctica:}  
-    Los estudiantes accederán a un cuaderno de Jupyter preparado para esta actividad. El cuaderno incluye un ejemplo de clasificación utilizando un conjunto de datos real y simulado.  
+    Los estudiantes accederán a un cuaderno de Jupyter preparado para esta actividad. El cuaderno incluye regresión con datos simulados y clasificación con Pokémon como ejemplo de clase.
     \begin{quote}
         Enlace al cuaderno: \href{https://colab.research.google.com/github/andres-merino/AprendizajeAutomaticoInicial-05-N0105/blob/main/2-Notebooks/17-1-Bosques-Aleatorios.ipynb}{17-1-Bosques-Aleatorios.ipynb}.
     \end{quote}
 \end{itemize}
 
+\paragraph{Discusión guiada:}
+Distinguir el muestreo de observaciones del muestreo de atributos, explicar \texttt{n\_estimators} y \texttt{max\_features} y reconocer OOB como una estimación interna de entrenamiento que no sustituye la prueba reservada del curso.
+
 \paragraph{Verificación de aprendizaje:}  
 \begin{itemize}[leftmargin=*]
-    \item ¿Qué parámetros afectan el rendimiento de un modelo de bosque aleatorio?   
+    \item ¿Qué añade un bosque aleatorio al bagging de árboles y cómo influyen el número de árboles y los atributos candidatos por división?
 \end{itemize}  
 
-\subsection*{Actividad 3: Boosting y Bagging}
+\subsection*{Actividad 3: Comparar formas de combinar clasificadores}
 
-Los estudiantes implementarán modelos de boosting y bagging para entender cómo estas técnicas combinan modelos débiles para mejorar el rendimiento. Se compararán las diferencias en el enfoque de aprendizaje (paralelo vs. secuencial) y su impacto en sesgo y varianza.
+Los estudiantes contrastarán bagging con boosting y reconocerán, mediante esquemas, la diferencia entre combinar predicciones con un metaclasificador (stacking) y añadir predicciones a las características disponibles en etapas posteriores (cascading), sin implementar estos dos últimos métodos.
 
 \paragraph{¿Cómo lo haremos?}  
 \begin{itemize}[leftmargin=*]
     \item \textbf{Implementación práctica:}  
-    Los estudiantes trabajarán con un cuaderno de Jupyter para implementar un ejemplo básico de bagging y boosting, ajustando parámetros como el número de estimadores y la tasa de aprendizaje.
+    Los estudiantes trabajarán con el cuaderno para comparar bagging y Gradient Boosting, distinguiendo este último del ejemplo de AdaBoost: AdaBoost repondera observaciones y Gradient Boosting ajusta correcciones de una función de pérdida.
     \begin{quote}
         Enlace al cuaderno: \href{https://colab.research.google.com/github/andres-merino/AprendizajeAutomaticoInicial-05-N0105/blob/main/2-Notebooks/17-2-Boosting-Bagging.ipynb}{17-2-Boosting-Bagging.ipynb}.
     \end{quote}
 \end{itemize}
+\paragraph{Comparación guiada:}
+Identificar qué cambia entre modelos base, qué información recibe cada etapa y cómo se obtiene la predicción final, usando los diagramas de bagging, boosting, stacking y cascading del Resumen17.
+
+\paragraph{Evaluación de los modelos:}
+Mantener las mismas particiones de entrenamiento y prueba, comparar configuraciones mediante validación cruzada solo dentro de entrenamiento y, una vez fijada la configuración, calcular métricas primero en entrenamiento y luego en prueba, sin usar prueba para elegir el número de etapas.
+
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
@@ -143,7 +155,7 @@ Los estudiantes implementarán modelos de boosting y bagging para entender cómo
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
 
 \paragraph{Tarea:}  
-Implementar un Bosque aleatorio utilizando un conjunto de datos real y comparar los resultados al variar los criterios de partición, poda y profundidad máxima.  
+Desarrollar el ejercicio \href{https://colab.research.google.com/github/andres-merino/AprendizajeAutomaticoInicial-05-N0105/blob/main/2-Ejercicios/09-Bosques-Aleatorios.ipynb}{09-Bosques-Aleatorios.ipynb} con el conjunto seleccionado en las primeras semanas y comparar criterios, profundidad, poda de los árboles y número de estimadores mediante validación cruzada dentro de entrenamiento; fijar la configuración y calcular las métricas primero en entrenamiento y luego en prueba.
 
 \paragraph{Pregunta de investigación:}  
 \begin{enumerate}[leftmargin=*]  

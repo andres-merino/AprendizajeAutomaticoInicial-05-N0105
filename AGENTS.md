@@ -74,6 +74,8 @@
 - La Videoexplicación 2 aborda un modelo supervisado distinto de los estudiados en clase o una variante nueva de uno de ellos. La variante debe introducir un cambio en la formulación, el entrenamiento o la forma de predecir.
 - Los retos 1 y 2 utilizan la misma base de gestión de residuos municipales del INEC, edición 2024; el Reto 2 continúa el contexto y la organización del Reto 1 mediante aprendizaje supervisado. Este acuerdo sustituye la selección de datos por equipo para el Reto 2; los ejercicios de aplicación mantienen su acuerdo propio.
 
+- En los notebooks, utilizar únicamente las particiones de entrenamiento (train) y prueba (test), sin un tercer conjunto fijo de validación. Calcular y presentar las métricas primero en entrenamiento y luego en prueba. Cuando corresponda al tema, la validación cruzada se realiza solo dentro de entrenamiento, sin usar prueba para seleccionar hiperparámetros.
+
 ## Uso de Graphify
 
 - Consultar los resultados existentes en `graphify-out/` como apoyo para localizar relaciones entre clases, conceptos, notebooks y evaluaciones antes de una revisión transversal.

@@ -104,7 +104,7 @@ que minimizan la función de pérdida sobre el conjunto de datos:
     (w^\ast,b^\ast)
     =
     \argmin_{w \in \mathbb{R}^d,\, b \in \mathbb{R}}
-    \frac{1}{N} \sum_{i=1}^N L\bigl(y^{(i)}, \sigma(a(x^{(i)},w,b))\bigr).
+    L\bigl(y, (\sigma(a(x^{(i)},w,b)))_{i=1}^N\bigr).
 \]
 
 En el ejemplo, esto se traduce en:
@@ -131,7 +131,7 @@ Para esto, calculamos las derivadas parciales de la función de pérdida con res
     \frac{\partial L}{\partial b} 
     = \frac{\partial L}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial b}
     = \frac{\partial L}{\partial \hat y} \cdot \frac{\partial \sigma}{\partial a} \cdot \frac{\partial a}{\partial b}
-    = \frac{2}{N} \sum_{i=1}^N ( \hat y^{(i)} - y^{(i)} ) \cdot 0 \cdot 1.
+    = \frac{2}{N} \sum_{i=1}^N ( \hat y^{(i)} - y^{(i)} ) \cdot 1 \cdot 1.
 \]
 De esta manera, tomamos valores aleatorios iniciales para \(w\) y \(b\), y actualizamos iterativamente:
 \[
@@ -148,7 +148,7 @@ De esta manera, tomamos valores aleatorios iniciales para \(w\) y \(b\), y actua
         \frac{\partial L}{\partial b}
     \end{pmatrix},
 \]
-donde \(\eta\) es la tasa de aprendizaje. A cada actilización se le denomina \textbf{época}.
+donde \(\eta\) es la tasa de aprendizaje. Una \textbf{época} es un recorrido completo por los datos de entrenamiento; con gradiente de lote completo se realiza una actualización por época.
 
 \subsubsection*{Perceptrón Sigmoide}
 
@@ -168,23 +168,27 @@ Con esto, consideremos las siguientes funciones:
     \]
 \end{itemize}
 
-Calculemos las derivadas parciales necesarias para el entrenamiento:
+Para una observación, definimos la pérdida individual
 \[
-    \frac{\partial L}{\partial w} 
-    = \frac{\partial L}{\partial \hat y} \cdot \frac{\partial \hat y}{\partial w}
-    = \frac{\partial L}{\partial \hat y} \cdot \frac{\partial \sigma}{\partial a} \cdot \frac{\partial a}{\partial w}.
+    \ell^{(i)} = -y^{(i)}\log\hat y^{(i)}-(1-y^{(i)})\log(1-\hat y^{(i)}),
+    \qquad L=\frac{1}{N}\sum_{i=1}^N\ell^{(i)}.
 \]
-El valor de cada término es:
+Aplicamos la regla de la cadena a cada observación:
 \begin{align*}
-    \frac{\partial a}{\partial w} &= x, \\
-    \frac{\partial \sigma}{\partial a} &= \frac{e^{-a}}{(1 + e^{-a})^2} = \sigma(a)(1 - \sigma(a)) = \hat y (1 - \hat y), \\
-    \frac{\partial L}{\partial \hat y} &= -\frac{1}{N} \sum_{i=1}^N \left( \frac{\hat y^{(i)} - y^{(i)}}{\hat y^{(i)} (1 - \hat y^{(i)})} \right).
+    \frac{\partial a^{(i)}}{\partial w} &= x^{(i)}, \\
+    \frac{\partial \hat y^{(i)}}{\partial a^{(i)}} &= \hat y^{(i)}(1-\hat y^{(i)}), \\
+    \frac{\partial \ell^{(i)}}{\partial \hat y^{(i)}} &= \frac{\hat y^{(i)}-y^{(i)}}{\hat y^{(i)}(1-\hat y^{(i)})}.
 \end{align*}
-Por lo tanto,
+Por lo tanto, el gradiente de la pérdida promedio es
 \[
     \frac{\partial L}{\partial w}
-    = -\frac{1}{N} \sum_{i=1}^N (\hat y^{(i)} - y^{(i)}) x^{(i)}.
+    = \frac{1}{N}\sum_{i=1}^N
+      \frac{\partial\ell^{(i)}}{\partial\hat y^{(i)}}
+      \frac{\partial\hat y^{(i)}}{\partial a^{(i)}}
+      \frac{\partial a^{(i)}}{\partial w}
+    = \frac{1}{N}\sum_{i=1}^N(\hat y^{(i)}-y^{(i)})x^{(i)}.
 \]
+La columna de unos permite actualizar el sesgo con la misma expresión.
 
 \subsubsection*{Perceptrón Multiclase}
 
@@ -207,27 +211,28 @@ Definimos las siguientes funciones:
     \]
 \end{itemize}
 
-Calculamos el gradiente de la función de pérdida respecto a los pesos $ w_k $ para cada clase $ k $:
-$$\begin{aligned}
-    \frac{\partial L}{\partial w} & 
-    = \frac{\partial L}{\partial \hat{y}}\cdot \frac{\partial \hat{y}}{\partial a} \cdot\frac{\partial a}{\partial w}\\
-    &= \frac{\partial L}{\partial \hat{y}}\cdot \text{J}_{\sigma}(a) \cdot\frac{\partial a}{\partial w},
-\end{aligned}$$
-o, de otra forma:
-$$\begin{aligned}
-\frac{\partial L}{\partial w_k}  
-    &= \sum_{j=1}^C \frac{\partial L}{\partial \hat{y}_j} \frac{\partial \hat{y}_j}{\partial w_k}\\
-    &= \sum_{j=1}^C \frac{\partial L}{\partial \hat{y}_j} \frac{\partial \hat{y}_j}{\partial a_k} \frac{\partial a_k}{\partial w_k}
-\end{aligned}$$
-El valor de cada derivada parcial es:
-$$\begin{aligned}
-    \frac{\partial a_k}{\partial w_k} &= x,\\
-    \frac{\partial \hat{y}_j}{\partial a_k} &= \text{J}_{\sigma}(a)_{jk} = \sigma_k(a)(\delta_{jk} - \sigma_j(a)),\\
-    \frac{\partial L}{\partial \hat{y}_j} &= - \frac{y_j}{\hat{y}_j}.
-\end{aligned}$$
-Por lo tanto, el gradiente de la función de pérdida respecto a los pesos $w_k$ es:
-$$
-\frac{\partial L}{\partial w_k} = \frac{1}{N} \sum_{i=1}^N \left( \hat{y}_k^{(i)} - y_k^{(i)} \right) x^{(i)}.
-$$
+Para una observación, definimos
+\[
+    \ell^{(i)}=-\sum_{j=1}^K y_j^{(i)}\log\hat y_j^{(i)},
+    \qquad L=\frac{1}{N}\sum_{i=1}^N\ell^{(i)}.
+\]
+Las derivadas necesarias son
+\begin{align*}
+    \frac{\partial a_k^{(i)}}{\partial w_k} &= x^{(i)}, \\
+    \frac{\partial\hat y_j^{(i)}}{\partial a_k^{(i)}} &= \hat y_j^{(i)}(\delta_{jk}-\hat y_k^{(i)}), \\
+    \frac{\partial\ell^{(i)}}{\partial\hat y_j^{(i)}} &= -\frac{y_j^{(i)}}{\hat y_j^{(i)}}.
+\end{align*}
+Como las etiquetas one-hot suman uno, la regla de la cadena da
+\[
+    \frac{\partial\ell^{(i)}}{\partial a_k^{(i)}}
+    =\sum_{j=1}^K\frac{\partial\ell^{(i)}}{\partial\hat y_j^{(i)}}
+      \frac{\partial\hat y_j^{(i)}}{\partial a_k^{(i)}}
+    =\hat y_k^{(i)}-y_k^{(i)}.
+\]
+Por lo tanto,
+\[
+    \frac{\partial L}{\partial w_k}
+    =\frac{1}{N}\sum_{i=1}^N(\hat y_k^{(i)}-y_k^{(i)})x^{(i)}.
+\]
 
 \end{document}

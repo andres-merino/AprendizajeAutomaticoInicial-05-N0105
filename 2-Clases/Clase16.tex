@@ -123,7 +123,7 @@ Se conecta lo aprendido en casa con la utilidad práctica de los Árboles de Dec
             \item Criterio de selección: Métricas como ganancia de información, índice Gini.  
             \item Criterio de clasificación: Cómo asignar etiquetas finales a las hojas.  
             \item Criterio de partición: Estrategias para dividir datos en subconjuntos.  
-            % \item Poda del árbol: Métodos de poda pre-pruning y post-pruning para evitar sobreajuste.  
+            \item Control de complejidad: profundidad máxima y poda por costo-complejidad mediante \texttt{ccp\_alpha}.
         \end{itemize}  
     \item \textbf{Discusión guiada:} Comparación de criterios según el tipo de problema (clasificación vs regresión).  
 \end{itemize}  
@@ -149,7 +149,7 @@ Esta actividad se enfoca en aplicar Árboles de Decisión utilizando Python en u
     \item \textbf{Experimentación guiada:} Los estudiantes modificarán parámetros del Árbol de Decisión:  
         \begin{itemize}[leftmargin=*]  
             \item Cambiar el criterio de partición (\texttt{'gini'} a \texttt{'entropy'}).  
-            \item Ajustar la profundidad máxima (\texttt{max\_depth}).  
+            \item Ajustar la profundidad máxima (\texttt{max\_depth}) y comparar \texttt{ccp\_alpha=0.0} y \texttt{ccp\_alpha=0.01} para observar la poda.
             \item Probar con diferentes tamaños de conjuntos de datos.  
         \end{itemize}  
 \end{itemize}  
@@ -165,7 +165,7 @@ Esta actividad se enfoca en aplicar Árboles de Decisión utilizando Python en u
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%  
 
 \paragraph{Tarea:}  
-Implementar un Árbol de Decisión utilizando un conjunto de datos real y comparar los resultados al variar los criterios de partición, poda y profundidad máxima.  
+Desarrollar el ejercicio \href{https://colab.research.google.com/github/andres-merino/AprendizajeAutomaticoInicial-05-N0105/blob/main/2-Ejercicios/08-Arboles-Decision.ipynb}{08-Arboles-Decision.ipynb} con el conjunto seleccionado en las primeras semanas y comparar criterios de partición, poda y profundidad mediante validación cruzada dentro de entrenamiento; fijar la configuración y calcular las métricas primero en entrenamiento y luego en prueba.
 
 \paragraph{Pregunta de investigación:}  
 \begin{enumerate}[leftmargin=*]  

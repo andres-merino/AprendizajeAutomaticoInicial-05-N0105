@@ -89,14 +89,14 @@
 \subsection*{Actividad 1: Validación cruzada}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Esta actividad se centra en comprender la validación cruzada y su importancia en la evaluación de modelos. Se explorarán diferentes tipos de validación cruzada y su impacto en las métricas de desempeño del modelo.
+Esta actividad se centra en comprender la validación cruzada dentro de entrenamiento, manteniendo únicamente las particiones de entrenamiento y prueba. Se explorarán diferentes tipos de validación cruzada y su impacto en las métricas de desempeño del modelo.
 
 \paragraph{¿Cómo lo haremos?}  
 \begin{itemize}[leftmargin=*]
     \item \textbf{Clase magistral:} Se cubrirán los siguientes conceptos clave:
     \begin{itemize}
         \item Propósito de la validación cruzada.
-        \item Tipos de validación cruzada: hold-out, K-Fold y LOOCV.
+        \item Partición hold-out y validación cruzada K-Fold y LOOCV; en clasificación, pliegues estratificados cuando sea posible.
         \item Ventajas y desventajas de cada tipo.
     \end{itemize}
     \item \textbf{Implementación en Python:} Los estudiantes accederán a un cuaderno de Jupyter preparado con ejemplos sobre validación cruzada.
@@ -186,39 +186,45 @@ Esta actividad guía a los estudiantes en el diseño de un flujo de trabajo comp
         \begin{tabular}{p{4.5cm}p{8.5cm}l}
             \toprule
             \textbf{Paso} & \textbf{Detalle} & \textbf{Datos} \\ \midrule
-            Limpieza de datos 
-            & Manejar valores faltantes, duplicados y atípicos según el contexto del problema. 
+            Auditoría inicial
+            & Verifica unidades, identificadores y duplicados; define la etiqueta y excluye información que la revele según el contexto.
             & Completo \\ \midrule
-            Análisis exploratorio 
-            & Visualiza distribuciones, correlaciones y patrones en los datos para entender su estructura. 
+            Separar train-test
+            & Reserva prueba con una semilla registrada; estratifica en clasificación si los tamaños de clase lo permiten.
             & Completo \\ \midrule
-            Selección de atributos (opcional) 
-            & Elige atributos relevantes usando técnicas estadísticas, de importancia de modelos o reducción de dimensionalidad. Puede ubicarse aquí o en otros puntos. 
-            & Completo \\ \midrule
-            Separar train-test 
-            & Divide los datos en entrenamiento y prueba. 
-            & Completo \\ \midrule
-            Benchmark inicial 
-            & Entrena varios modelos usando train y evalúa su desempeño en test. 
-            & Train y Test \\ \midrule
-            Seleccionar modelos 
-            & Elige los mejores modelos según el benchmark inicial. 
-            &  \\ \midrule
-            Validación cruzada y ajuste de hiperparámetros
-            & Realiza búsqueda de hiperparámetros junto con validación cruzada para los modelos seleccionados. 
+            Análisis exploratorio
+            & Examina distribuciones y relaciones para orientar decisiones sin consultar prueba.
             & Train \\ \midrule
-            Seleccionar mejor modelo 
-            & Escoge el modelo más prometedor tras la validación cruzada. 
-            &  \\ \midrule
-            Evaluar en test 
-            & Evalúa el modelo seleccionado en el conjunto de prueba. 
+            Limpieza y preparación
+            & Aprende imputación, codificación y escalado dentro de cada pliegue de entrenamiento; transforma el pliegue evaluado sin reajustar.
+            & Train \\ \midrule
+            Selección de atributos (opcional)
+            & Si depende de los datos, ajústala dentro de cada pliegue, junto con las demás transformaciones mediante un Pipeline.
+            & Train \\ \midrule
+            Benchmark inicial
+            & Compara modelos con las mismas métricas y pliegues de validación cruzada dentro de entrenamiento.
+            & Train \\ \midrule
+            Seleccionar modelos
+            & Elige candidatos por su desempeño de validación cruzada, considerando su media y dispersión.
+            & Train \\ \midrule
+            Ajustar hiperparámetros
+            & Realiza una búsqueda pequeña con validación cruzada y las transformaciones dentro de cada pliegue.
+            & Train \\ \midrule
+            Seleccionar y ajustar el modelo
+            & Fija la configuración por validación cruzada y ajusta el flujo completo con todo entrenamiento.
+            & Train \\ \midrule
+            Evaluar en train
+            & Calcula primero las métricas de entrenamiento del modelo ya fijado.
+            & Train \\ \midrule
+            Evaluar en test
+            & Calcula después las métricas de prueba; interpreta la diferencia sin volver a ajustar con estos resultados.
             & Test \\ \midrule
-            Reentrenar con todos 
-            & Reentrena el modelo final con todos los datos (train + test combinados). 
+            Reentrenar con todos (opcional)
+            & Solo después de cerrar la evaluación, ajusta con todos los datos para uso posterior; las métricas anteriores no evalúan este nuevo ajuste.
             & Completo \\ \midrule
-            Guardar modelo 
-            & Serializa el modelo para despliegue en producción. 
-            &  \\ \bottomrule
+            Guardar modelo
+            & Serializa el flujo y registra variables, versiones y semillas para reutilizarlo.
+            & Modelo \\ \bottomrule
         \end{tabular}
         \caption{Esquema de trabajo para proyectos de Aprendizaje Automático.}
     \end{table}
@@ -249,7 +255,7 @@ Esta actividad guía a los estudiantes en el diseño de un flujo de trabajo comp
 \end{enumerate}
     
 \paragraph{Para la próxima clase:}  
-Ya no hay próxima clase :'C
+Continuar la implementación del flujo y la persistencia del modelo en el taller previsto en el cronograma.
 
 
 \end{document}
