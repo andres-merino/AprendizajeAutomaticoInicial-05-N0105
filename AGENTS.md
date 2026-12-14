@@ -68,6 +68,7 @@
 - No añadir párrafos de distribución del tiempo ni secciones de fuentes o referencias a los materiales, salvo petición expresa del docente.
 - Evitar modificaciones masivas, renombrados y cambios en materiales de otras semanas que no sean necesarios para la tarea.
 - No modificar resultados de aprendizaje, ponderaciones, rúbricas, fechas o políticas del curso por iniciativa propia; consultar cuando una mejora requiera esos cambios.
+- En las preguntas de opción múltiple, redactar distractores plausibles con longitud, complejidad y estructura comparables a la respuesta correcta, evitando pistas formales y conservando una única respuesta inequívocamente correcta.
 - No crear PDF, salidas de ejecución ni otros artefactos generados como parte de una revisión.
 - Incorporar a este archivo los acuerdos de trabajo que el docente establezca posteriormente.
 - Para la Videoexplicación 2, mantener la duración de referencia de 6:00 con tolerancia de ±90 segundos, coherente con su rúbrica.

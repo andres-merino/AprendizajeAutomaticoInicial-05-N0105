@@ -1,0 +1,350 @@
+\documentclass[11pt,respuestas,a4]{aleph-examen}
+% \documentclass[11pt,a4]{aleph-examen}
+% Se puede ver la documentación aquí: 
+% https://github.com/alephsub0/LaTeX_aleph-examen
+
+% -- Paquetes adicionales 
+\usepackage{aleph-comandos}
+\usepackage{booktabs}
+\usepackage{multicol}
+\input{formato_ipynb}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% -- Datos 
+\institucion{Facultad de Ciencias Exactas, Naturales y Ambientales}
+\carrera{Ciencia de Datos}
+\asignatura{Aprendizaje Automático Inicial}
+\tema{Examen escrito no. 2}
+\autor{Andrés Merino}
+\fecha{Periodo 2026-2}
+
+
+\logouno[0.14\textwidth]{Logos/logoPUCE_04_ac}
+\definecolor{colortext}{HTML}{0030A1}
+\definecolor{colordef}{HTML}{0030A1}
+\fuente{montserrat}
+
+
+\begin{document}
+
+\encabezado
+
+\section*{Indicaciones}
+\begin{itemize}[leftmargin=*]
+\item 
+    En esta actividad se evalúa si el estudiante \textit{(Criterio 2.2) Desarrolla modelos de aprendizaje supervisado, optimizando sus hiperparámetros utilizando técnicas de validación y evaluación.} 
+\item
+    Se encuentra prohibido el uso de cualquier fuente de información durante todo el examen.
+\item
+    En caso de considerar que existe un error en la pregunta o que esta se encuentra mal planteada, se debe indicar cuál es el error y justificarlo.
+\item 
+    Para todo el código, supón que todas las librerías necesarias han sido cargadas.
+\item
+    Todas las explicaciones deben estar correctamente redactadas.
+\end{itemize}
+
+\section*{Preguntas}
+
+\begin{preguntas}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+    Considera una red neuronal estandar.
+    \begin{enumerate}[leftmargin=*]
+        \item En las curvas de aprendizaje, ¿qué valores se grafican en cada eje? \puntaje{2}
+        \item Dibuja las curvas de aprendizaje en entrenamiento y validación de un caso de sobreajuste, explica cómo reconoces el sobreajuste. \puntaje{3}
+        \item Usando una gráfica de aprendizaje, explica la técnica de parada prematura (\textit{early stopping}). \puntaje{3}
+    \end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Eje $x$: épocas de entrenamiento (recorridos completos del conjunto; cada época puede incluir varias actualizaciones por lotes). Eje $y$: desempeño del modelo (pérdida o métrica como \textit{accuracy}) en entrenamiento y validación.
+    \item En sobreajuste, la curva de entrenamiento sigue mejorando (pérdida baja / \textit{accuracy} sube), mientras la de validación se estanca o empeora; la brecha entre ambas aumenta.
+    \begin{center}
+    \begin{tikzpicture}[]
+    \begin{axis}[
+        width=0.5\linewidth,
+        height=7cm,
+        xlabel={Época},
+        ylabel={Pérdida (loss)},
+        xmin=1, xmax=10,
+        ymin=0.0, ymax=1.2,
+        grid=both,
+        legend pos=north east
+    ]
+    \addplot+[mark=*] coordinates {
+        (1,1.10) (2,0.90) (3,0.75) (4,0.62) (5,0.52)
+        (6,0.44) (7,0.38) (8,0.33) (9,0.29) (10,0.26)
+    };
+    \addlegendentry{Entrenamiento}
+    
+    \addplot+[mark=square*] coordinates {
+        (1,1.05) (2,0.86) (3,0.72) (4,0.60) (5,0.55)
+        (6,0.58) (7,0.64) (8,0.72) (9,0.83) (10,0.95)
+    };
+    \addlegendentry{Validación}
+    \end{axis}
+    \end{tikzpicture}
+    \end{center}
+    \item Se detiene el entrenamiento en la época donde la métrica de validación deja de mejorar (p.\,ej., cuando la pérdida de validación empieza a subir), guardando los mejores pesos (\textit{patience}) para evitar sobreajuste.
+    \begin{center}
+    \begin{tikzpicture}
+    \begin{axis}[
+        width=0.5\linewidth,
+        height=7cm,
+        xlabel={Época},
+        ylabel={Pérdida (loss)},
+        xmin=1, xmax=10,
+        ymin=0.0, ymax=1.2,
+        grid=both,
+        legend pos=north east
+    ]
+    \addplot+[mark=*] coordinates {
+        (1,1.10) (2,0.90) (3,0.75) (4,0.62) (5,0.52)
+        (6,0.44) (7,0.38) (8,0.33) (9,0.29) (10,0.26)
+    };
+    \addlegendentry{Entrenamiento}
+    
+    \addplot+[mark=square*] coordinates {
+        (1,1.05) (2,0.86) (3,0.72) (4,0.60) (5,0.55)
+        (6,0.53) (7,0.54) (8,0.57) (9,0.62) (10,0.70)
+    };
+    \addlegendentry{Validación}
+    
+    % Marca de early stopping en época 6 (mínimo de validación)
+    \addplot+[only marks, mark=diamond*, mark size=3pt] coordinates {(6,0.53)};
+    \node[anchor=south] at (axis cs:6,0.57) {\small \textit{early stopping}};
+    \draw[dashed] (axis cs:6,0.0) -- (axis cs:6,0.53);
+    \end{axis}
+    \end{tikzpicture}
+    \end{center}
+\end{enumerate}
+
+
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+    Considera el siguiente código:
+\begin{pycodigo}\small
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+from tensorflow.keras.datasets import mnist
+(X_train, y_train), (X_test, y_test) = mnist.load_data()
+print(X_train.shape)
+\end{lstlisting}\end{ipynbcodigo}
+%
+\begin{ipynbsalida}[2mm]
+(5000, 28, 28)
+\end{ipynbsalida}
+%
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+modelo = KNeighborsClassifier(n_neighbors=3)
+modelo.fit(X_train.reshape(-1, 28*28), y_train)
+y_pred = modelo.predict(X_train.reshape(-1, 28*28))
+precision = accuracy_score(y_train, y_pred)
+print(f'Precisión: {precision:.2f}')
+\end{lstlisting}\end{ipynbcodigo}
+%
+\begin{ipynbsalida}[2mm]
+Precisión: 0.94
+\end{ipynbsalida}
+\end{pycodigo}
+\begin{enumerate}[leftmargin=*]
+    \item ¿Qué significan los números de la primera salida? \puntaje{2}
+    \item ¿Por qué se usa el método \texttt{reshape} y se usa $28\times 28$? \puntaje{3}
+    \item ¿La precisión que arroja el código es en entrenamiento o en prueba? \puntaje{2}
+\end{enumerate}
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item $(5000, 28, 28)$: 5000 imágenes en entrenamiento, cada una de $28\times 28$ píxeles (matriz por imagen).
+    \item \texttt{reshape} aplana cada imagen $28\times 28$ a un vector de 784 características, porque KNN requiere una matriz 2D \,(muestras $\times$ características).
+    \item Es precisión (exactitud) en entrenamiento, porque se predice \texttt{X\_train} y se compara con \texttt{y\_train}.
+\end{enumerate}
+\end{respuesta}
+
+\newpage
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+    Considera el siguiente código:
+\begin{pycodigo}
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+precisiones_train, precisiones = [], []
+for k in range(1, 21):
+    modelo = KNeighborsClassifier(n_neighbors=k).fit(X_train.reshape(-1, 28*28), y_train)
+    precisiones_train.append(accuracy_score(y_train, modelo.predict(X_train.reshape(-1, 28*28))))
+    precisiones.append(accuracy_score(y_test, modelo.predict(X_test.reshape(-1, 28*28))))
+
+plt.plot(range(1, 21), precisiones, marker='o')
+plt.plot(range(1, 21), precisiones_train, marker='o')
+plt.legend()    
+plt.xlabel('k')
+plt.show()
+\end{lstlisting}\end{ipynbcodigo}
+%
+\begin{ipynbsalida}[2mm]
+\includegraphics[width=0.5\linewidth]{1-Examenes/fig01.png}
+\end{ipynbsalida}
+\end{pycodigo}
+\begin{enumerate}[leftmargin=*]
+    \item Explique brevemente qué hace el código, ¿con qué finalidad se realizaría esto? \puntaje{5}
+    \item Indica cuál gráfica corresponde a entrenamiento y cuál a prueba. \puntaje{3}
+    \item ¿Permiten estas curvas seleccionar $k$ y obtener una evaluación final independiente?, explica cómo organizarías la selección y la evaluación. \puntaje{4}
+\end{enumerate}
+
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Entrena KNN para $k=1,\dots,20$, calcula \textit{accuracy} en entrenamiento y prueba, y grafica ambas contra $k$; permite observar diferencias de desempeño, pero usar prueba para ajustar $k$ contaminaría su función de evaluación final independiente.
+    \item Entrenamiento: la curva superior (mayor \textit{accuracy}). Prueba: la curva inferior (menor \textit{accuracy}).
+    \item No elegiría $k$ con estas curvas de prueba: compararía los valores mediante validación dentro del entrenamiento, ajustando las transformaciones solo con la parte de entrenamiento de cada partición, y evaluaría la configuración elegida una sola vez en una prueba independiente; si estos resultados ya guiaron la selección, la prueba mostrada dejó de ser independiente.\qedhere
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+    Considera el siguiente código:
+\begin{pycodigo}
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+profundidades = range(1, 101, 10)
+muestras_hoja = range(1, 51, 5)
+
+parametros = {
+    'max_depth': profundidades,
+    'min_samples_leaf': muestras_hoja
+}
+
+busqueda = GridSearchCV(
+    DecisionTreeClassifier(random_state=45), parametros
+)
+
+busqueda.fit(X_train.reshape(-1, 28*28), y_train)
+
+print("Mejores parámetros:", busqueda.best_params_)
+\end{lstlisting}\end{ipynbcodigo}
+%
+\begin{ipynbsalida}[2mm]
+\begin{Verbatim}
+Mejores parámetros: {'max_depth': 31, 'min_samples_leaf': 1}
+\end{Verbatim}
+\end{ipynbsalida}
+\end{pycodigo}
+\begin{enumerate}[leftmargin=*]
+    \item Explique brevemente qué hace el código, ¿con qué finalidad se realizaría esto? \puntaje{4}
+    \item ¿Sobre qué cantidad de parámetros se está realizando la búsqueda? \puntaje{2}
+    \item ¿Qué significa la salida del código y como se interpreta y utiliza? \puntaje{3}
+\end{enumerate}
+
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Realiza una búsqueda en rejilla (\texttt{GridSearchCV}) para un árbol de decisión probando combinaciones de \texttt{max\_depth} y \texttt{min\_samples\_leaf}; su finalidad es optimizar hiperparámetros (con validación cruzada).
+    \item Se buscan 2 hiperparámetros (\texttt{max\_depth} y \texttt{min\_samples\_leaf}), con $10\times 10 = 100$ combinaciones.
+    \item Indica la mejor combinación encontrada: \texttt{max\_depth=31} y \texttt{min\_samples\_leaf=1}; se usa configurando el modelo con esos valores, reentrenando con \texttt{X\_train} y evaluando en \texttt{X\_test}.\qedhere
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+    Considera el siguiente código:
+\begin{pycodigo}
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+modelo = DecisionTreeClassifier(
+    random_state=45, max_depth=8, min_samples_leaf=1
+)
+
+modelo.fit(X_train.reshape(-1, 28*28), y_train)
+
+y_pred = modelo_dtc.predict(X_test.reshape(-1, 28*28))
+reporte = classification_report(y_test, y_pred)
+
+print(reporte)
+\end{lstlisting}\end{ipynbcodigo}
+%
+\begin{ipynbsalida}[2mm]
+\begin{Verbatim}
+              precision    recall  f1-score   support
+
+           0       0.78      0.88      0.82       980
+           1       0.87      0.91      0.89      1135
+           2       0.76      0.73      0.74      1032
+           3       0.76      0.73      0.75      1010
+           4       0.72      0.74      0.73       982
+           5       0.66      0.70      0.68       892
+           6       0.81      0.78      0.80       958
+           7       0.85      0.83      0.84      1028
+           8       0.74      0.66      0.70       974
+           9       0.75      0.72      0.73      1009
+
+    accuracy                           0.77     10000
+   macro avg       0.77      0.77      0.77     10000
+weighted avg       0.77      0.77      0.77     10000
+\end{Verbatim}
+\end{ipynbsalida}
+\end{pycodigo}
+\begin{enumerate}[leftmargin=*]
+    \item  ¿Qué clases presentan el mejor y el peor desempeño en lo que respecta a precisión y recall? ¿Cómo se puede interpretar? \puntaje{4}
+    \item En las clases 8, el recall es menor que la precisión. ¿Qué tipo de errores está cometiendo el modelo en esta clase? \puntaje{3}
+    \item La clase 0 presenta un recall alto y una precisión menor. ¿Qué indica esta diferencia sobre la tendencia del modelo a confundir otras clases con la clase 0? \puntaje{2}
+\end{enumerate}
+
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Mejor precisión y recall: clase 1 (prec.\ 0.87, rec.\ 0.91). Peor precisión: clase 5 (0.66). Peor recall: clase 8 (0.66). Se interpreta como clases más fáciles/difíciles de distinguir para el modelo (más/menos confusión).
+    \item Está cometiendo muchos falsos negativos en la clase 8: varios «8» reales se predicen como otras clases; cuando predice «8» suele acertar relativamente más (menos falsos positivos).
+    \item Indica más falsos positivos hacia la clase 0: el modelo etiqueta como «0» a ejemplos de otras clases con cierta frecuencia, aunque recupera bien los «0» reales (recall alto).\qedhere
+\end{enumerate}
+\end{respuesta}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\item
+    Considera el siguiente código:
+\begin{pycodigo}
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+modelo = SVC(kernel='rbf', metric='euclidean', C=1.0)
+modelo.fit(X_train.reshape(-1, 28*28), y_train)
+
+y_pred = modelo.predict(X_train.reshape(-1, 28*28))
+precision = accuracy_score(y_test, y_pred)
+print("Precisión:", precision)
+\end{lstlisting}\end{ipynbcodigo}
+\end{pycodigo}
+
+\begin{enumerate}[leftmargin=*]
+    \item Explique brevemente ¿cuál es la finalidad de este código? \puntaje{1}
+    \item Identifica dos errores en el código y explícalos. \puntaje{2}
+    \item Escribe el código solventando los errores. \puntaje{2}
+\end{enumerate}
+
+
+\begin{respuesta}
+\begin{enumerate}[leftmargin=*]
+    \item Entrenar un clasificador SVM (\texttt{SVC}) y medir su desempeño con una métrica de exactitud.
+    \item (1) \texttt{metric='euclidean'} no es un parámetro válido en \texttt{SVC}. (2) Se predice sobre \texttt{X\_train} pero se compara con \texttt{y\_test}; debe predecirse \texttt{X\_test} o compararse con \texttt{y\_train}.
+    \item
+\begin{pycodigo}
+\begin{ipynbcodigo}\begin{lstlisting}[language=Python]
+modelo = SVC(kernel='rbf', C=1.0)
+modelo.fit(X_train.reshape(-1, 28*28), y_train)
+
+y_pred = modelo.predict(X_test.reshape(-1, 28*28))
+precision = accuracy_score(y_test, y_pred)
+print("Precisión:", precision)
+\end{lstlisting}\end{ipynbcodigo}
+\end{pycodigo}
+\end{enumerate}
+\end{respuesta}
+
+
+\end{preguntas}
+
+
+\end{document}
