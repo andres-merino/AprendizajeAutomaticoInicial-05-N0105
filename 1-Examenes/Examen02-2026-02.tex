@@ -1,0 +1,350 @@
+% \documentclass[11pt,respuestas,a4]{aleph-examen}
+\documentclass[11pt,a4]{aleph-examen}
+
+% -- Paquetes adicionales
+\usepackage{aleph-comandos}
+\usepackage{booktabs}
+\input{formato_ipynb}
+\usepackage{pgfplots}
+\usetikzlibrary{babel}
+\pgfplotsset{compat=1.18}
+
+% -- Datos
+\institucion{Facultad de Ciencias Exactas, Naturales y Ambientales}
+\carrera{Ciencia de Datos}
+\asignatura{Aprendizaje Automático Inicial}
+\tema{Examen escrito no. 2}
+\autor{Andrés Merino}
+\fecha{Periodo 2026-2}
+
+\logouno[0.14\textwidth]{Logos/logoPUCE_04_ac}
+\definecolor{colortext}{HTML}{0030A1}
+\definecolor{colordef}{HTML}{0030A1}
+\definecolor{azulgrafica}{HTML}{0030A1}
+\definecolor{celestegrafica}{HTML}{007D91}
+\fuente{montserrat}
+
+\pgfplotsset{
+    grafica examen/.style={
+        width=0.9\linewidth,
+        height=5.5cm,
+        grid=major,
+        grid style={gray!25},
+        axis line style={gray!70},
+        tick label style={font=\small},
+        label style={font=\small},
+        legend style={font=\small,draw=none,fill=none},
+        legend cell align=left
+    }
+}
+
+\begin{document}
+
+    \encabezado
+
+    \section*{Indicaciones}
+    \begin{itemize}[leftmargin=*]
+        \item En esta actividad se evalúa si el estudiante \textit{(Criterio 2.2) Desarrolla modelos de aprendizaje supervisado, optimizando sus hiperparámetros utilizando técnicas de validación y evaluación.}
+        \item Se encuentra prohibido el uso de cualquier fuente de información durante el examen, incluyendo apuntes, libros, documentos o materiales de consulta.
+        \item Está prohibido poseer o utilizar dispositivos electrónicos durante la evaluación, incluidos celulares, tabletas, audífonos, relojes inteligentes o cualquier otro dispositivo similar.
+        \item La evaluación es estrictamente individual. Está prohibido comunicarse con otras personas o intercambiar información durante su desarrollo.
+        \item El incumplimiento de cualquiera de las prohibiciones anteriores implicará la anulación inmediata de la evaluación y la asignación de una calificación de cero.
+        \item Si consideras que una pregunta contiene un error o está mal planteada, identifica el problema y justifica tu respuesta.
+        \item Los enunciados incluyen el código y los resultados necesarios. Los valores de desempeño son ilustrativos. No necesitas ejecutar código. Supón que las bibliotecas y funciones necesarias ya están importadas.
+        \item Todas las soluciones deben estar correctamente redactadas y explicadas.
+    \end{itemize}
+
+    \section*{Preguntas}
+
+    Las imágenes de MNIST representan dígitos manuscritos del 0 al 9. Cada imagen tiene una sola etiqueta. En los siguientes ejercicios se estudian distintas formas de clasificar estas imágenes.
+
+    \begin{preguntas}
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        \item Dos redes neuronales tienen las mismas capas densas y se entrenan con los mismos datos durante 20 épocas. La red A se entrena sin regularización y la red B utiliza \textit{dropout}. La gráfica muestra la pérdida de entrenamiento. Una vez fijados ambos modelos, se obtiene la exactitud indicada en la tabla.
+            \begin{center}
+                \begin{tikzpicture}
+                    \begin{axis}[
+                        grafica examen,
+                        xlabel={Época},
+                        ylabel={Pérdida de entrenamiento},
+                        xmin=0.5, xmax=20.5, ymin=0, ymax=0.85,
+                        xtick={1,5,10,15,20},
+                        ytick={0,0.2,0.4,0.6,0.8},
+                        legend pos=north east
+                    ]
+                        \addplot+[color=azulgrafica,very thick,mark=*,mark size=1.5pt] coordinates {
+                            (1,0.74) (2,0.51) (3,0.37) (4,0.28) (5,0.22)
+                            (6,0.18) (7,0.15) (8,0.12) (9,0.10) (10,0.08)
+                            (11,0.065) (12,0.052) (13,0.044) (14,0.036) (15,0.029)
+                            (16,0.023) (17,0.018) (18,0.014) (19,0.011) (20,0.009)
+                        };
+                        \addlegendentry{Red A}
+                        \addplot+[color=celestegrafica,very thick,dashed,mark=square*,mark size=1.5pt] coordinates {
+                            (1,0.80) (2,0.64) (3,0.53) (4,0.45) (5,0.39)
+                            (6,0.34) (7,0.30) (8,0.27) (9,0.25) (10,0.23)
+                            (11,0.22) (12,0.21) (13,0.20) (14,0.19) (15,0.18)
+                            (16,0.17) (17,0.16) (18,0.15) (19,0.14) (20,0.13)
+                        };
+                        \addlegendentry{Red B}
+                    \end{axis}
+                \end{tikzpicture}
+
+                \begin{tabular}{lcc}
+                    \toprule
+                    Red & Exactitud en entrenamiento & Exactitud en prueba \\
+                    \midrule
+                    A & $0{,}998$ & $0{,}918$ \\
+                    B & $0{,}974$ & $0{,}958$ \\
+                    \bottomrule
+                \end{tabular}
+            \end{center}
+            \begin{enumerate}[leftmargin=*]
+                \item Explica qué representa cada eje de la gráfica y qué significa completar una época. \puntaje{2}
+                \item ¿Qué red presenta mayor evidencia de sobreajuste? Justifica tu respuesta con las curvas y calcula la diferencia entre las exactitudes de entrenamiento y prueba de cada red. \puntaje{3}
+                \item En otro entrenamiento se usa \texttt{EarlyStopping} con \texttt{monitor='loss'} y \texttt{patience=5}. En la época 12 se alcanza un nuevo mínimo de pérdida y en las cinco épocas siguientes no se mejora ese valor. ¿En qué época se detendrá el entrenamiento? ¿Garantiza este criterio que la red generalice bien? Justifica. \puntaje{3}
+            \end{enumerate}
+
+\begin{respuesta}
+                \begin{enumerate}[leftmargin=*]
+                    \item El eje horizontal indica el número de épocas completadas. Una época corresponde a un recorrido completo por el conjunto de entrenamiento y puede incluir varias actualizaciones de los pesos por lotes. El eje vertical muestra la pérdida de entrenamiento, que cuantifica el error según la función que se minimiza.
+                    \item La red A termina con una pérdida casi nula, pero su exactitud cae de $0{,}998$ a $0{,}918$, una diferencia de 8 puntos porcentuales. En B, la pérdida final es mayor y la diferencia es de $0{,}974-0{,}958=0{,}016$, es decir, 1,6 puntos porcentuales. La mayor brecha de A y su menor exactitud en prueba son indicios de sobreajuste.
+                    \item La detención ocurre al finalizar la época 17. Las épocas 13 a 17 completan cinco épocas consecutivas sin mejorar el mínimo de la época 12. El parámetro \texttt{monitor='loss'} hace que se observe la pérdida de entrenamiento. Su estancamiento indica que el ajuste ha dejado de mejorar según ese criterio. Para evaluar la generalización se necesita observar el desempeño en datos que el modelo no utilizó para ajustarse.
+                \end{enumerate}
+\end{respuesta}
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        \item Se toman las primeras 5000 imágenes de entrenamiento de MNIST. Las imágenes de prueba se reservan para la evaluación final.
+            \begin{ipynbcodigo}
+                \begin{lstlisting}[language=Python]
+(X_train, y_train), (X_test, y_test) = mnist.load_data()
+X_train, y_train = X_train[:5000], y_train[:5000]
+print(X_train.shape)
+
+X_train = X_train.reshape(-1, 28 * 28)
+X_test = X_test.reshape(-1, 28 * 28)
+modelo = KNeighborsClassifier(n_neighbors=3, weights='uniform')
+modelo.fit(X_train, y_train)
+y_pred = modelo.predict(X_train)
+print(accuracy_score(y_train, y_pred))
+\end{lstlisting}
+            \end{ipynbcodigo}
+            \begin{ipynbsalida}[2mm]
+\begin{Verbatim}
+(5000, 28, 28)
+0.968
+\end{Verbatim}
+            \end{ipynbsalida}
+            \begin{enumerate}[leftmargin=*]
+                \item Interpreta los tres números de la primera salida. ¿Qué dimensiones tiene \texttt{X\_train} después de aplicar \texttt{reshape}? \puntaje{2}
+                \item Explica por qué se transforma cada imagen y cómo se asigna la clase a una imagen nueva si sus tres vecinos más cercanos tienen etiquetas 4, 9 y 4, en ese orden. \puntaje{3}
+                \item ¿En qué conjunto se calculó la exactitud de $0{,}968$? Justifica a partir del código si este valor permite estimar el desempeño en imágenes nuevas. \puntaje{2}
+            \end{enumerate}
+
+\begin{respuesta}
+                \begin{enumerate}[leftmargin=*]
+                    \item Hay 5000 imágenes, cada una con 28 filas y 28 columnas de píxeles. El valor $-1$ permite inferir el número de filas. La matriz resultante tiene dimensiones $5000\times 784$.
+                    \item El clasificador recibe una matriz con una fila por observación y una columna por característica. Al aplanar cada imagen se conservan las 784 intensidades en el mismo orden para calcular las distancias. Los tres vecinos tienen el mismo peso. La clase 4 recibe dos votos y la clase 9 recibe uno, por lo que se predice 4.
+                    \item Se predice sobre \texttt{X\_train} y se compara con \texttt{y\_train}. Es la exactitud de entrenamiento. Cada imagen consultada forma parte de las observaciones almacenadas y puede ser su propia vecina. El resultado puede ser optimista para imágenes nuevas.
+                \end{enumerate}
+\end{respuesta}
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        \item Con los datos de la pregunta 2 se comparan varios valores de $k$. Para cada valor se emplean los mismos cinco pliegues.
+            \begin{ipynbcodigo}
+                \begin{lstlisting}[language=Python]
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+for k in [1, 3, 5, 7, 11, 21, 51]:
+    modelo = KNeighborsClassifier(n_neighbors=k)
+    r = cross_validate(modelo, X_train, y_train, cv=cv,
+                       scoring='accuracy', return_train_score=True)
+    print(k, r['train_score'].mean(), r['test_score'].mean())
+\end{lstlisting}
+            \end{ipynbcodigo}
+            \begin{center}
+                \begin{tikzpicture}
+                    \begin{axis}[
+                        grafica examen,
+                        xlabel={Número de vecinos $k$},
+                        ylabel={Exactitud media},
+                        height=6.2cm,
+                        xmin=0.5, xmax=7.5, ymin=0.85, ymax=1.03,
+                        xtick={1,2,3,4,5,6,7},
+                        xticklabels={1,3,5,7,11,21,51},
+                        ytick={0.88,0.92,0.96,1},
+                        legend columns=2,
+                        legend style={at={(0.5,1.02)},anchor=south,column sep=5pt},
+                        nodes near coords,
+                        every node near coord/.append style={
+                            font=\scriptsize,
+                            /pgf/number format/fixed,
+                            /pgf/number format/fixed zerofill,
+                            /pgf/number format/precision=3,
+                            /pgf/number format/use comma
+                        }
+                    ]
+                        \addplot+[color=azulgrafica,very thick,mark=*,nodes near coords style={anchor=south}] coordinates {
+                            (1,1.000) (2,0.968) (3,0.961) (4,0.954) (5,0.943) (6,0.921) (7,0.882)
+                        };
+                        \addlegendentry{Entrenamiento}
+                        \addplot+[color=celestegrafica,very thick,dashed,mark=square*,nodes near coords style={anchor=north}] coordinates {
+                            (1,0.928) (2,0.941) (3,0.948) (4,0.945) (5,0.936) (6,0.914) (7,0.876)
+                        };
+                        \addlegendentry{Validación}
+                    \end{axis}
+                \end{tikzpicture}
+            \end{center}
+            \begin{enumerate}[leftmargin=*]
+                \item Explica cómo se obtienen las dos medias para cada $k$. ¿Cuántas imágenes se usan para ajustar y para validar en cada iteración? ¿A qué datos corresponde \texttt{test\_score}? \puntaje{3}
+                \item Si se busca maximizar la exactitud media de validación, ¿qué valor de $k$ elegirías? Justifica con los resultados de la gráfica. \puntaje{3}
+                \item Compara $k=1$ y $k=51$ con el valor elegido. ¿Qué indicios de sobreajuste o subajuste observas en cada caso? \puntaje{3}
+                \item Explica cómo obtendrías y evaluarías el modelo definitivo. ¿Qué problema surgiría si utilizaras la exactitud en prueba para elegir $k$ y luego la comunicaras como evaluación final? \puntaje{3}
+            \end{enumerate}
+
+\begin{respuesta}
+                \begin{enumerate}[leftmargin=*]
+                    \item Se distribuyen las 5000 imágenes de entrenamiento en cinco pliegues de 1000, conservando aproximadamente las proporciones de las clases. En cada iteración se ajusta el modelo con 4000 imágenes y se valida con las 1000 restantes. Cada pliegue se usa una vez para validar. Se promedian por separado las cinco exactitudes de ajuste y las cinco de validación. La clave \texttt{test\_score} corresponde a los pliegues de validación dentro de entrenamiento. El código nunca recibe \texttt{X\_test}.
+                    \item Elegiría $k=5$. Su exactitud media de validación es $0{,}948$, la mayor entre los valores evaluados. Con $k=3$ se obtiene una exactitud de entrenamiento mayor, pero la de validación baja a $0{,}941$.
+                    \item Con $k=1$ la exactitud de entrenamiento es perfecta y la de validación es $0{,}928$. La brecha de $0{,}072$ supera la de $0{,}013$ para $k=5$, lo que sugiere sobreajuste. Con $k=51$ ambas exactitudes son cercanas y menores que con $k=5$. Al considerar tantos vecinos se pueden perder diferencias locales entre clases, lo que sugiere subajuste.
+                    \item Se ajusta un nuevo clasificador con $k=5$ sobre las 5000 imágenes de entrenamiento. Se calcula la exactitud primero en entrenamiento y luego una sola vez en prueba. Si los resultados de prueba influyen en la elección de $k$, la evaluación deja de ser independiente y puede sobreestimar el desempeño en imágenes nuevas.
+                \end{enumerate}
+\end{respuesta}
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        \item En un experimento independiente se ajusta un bosque aleatorio con las mismas 5000 imágenes de entrenamiento de la pregunta 2. Se ejecuta la siguiente búsqueda.
+            \begin{ipynbcodigo}
+                \begin{lstlisting}[language=Python]
+parametros = {
+    'n_estimators': [50, 100, 200],
+    'max_depth': [5, 10, 20, None],
+    'min_samples_leaf': [1, 5]
+}
+busqueda = GridSearchCV(
+    RandomForestClassifier(random_state=42), parametros,
+    cv=5, scoring='accuracy', refit=True
+)
+busqueda.fit(X_train, y_train)
+print(busqueda.best_params_)
+print(round(busqueda.best_score_, 3))
+\end{lstlisting}
+            \end{ipynbcodigo}
+            \begin{ipynbsalida}[2mm]
+\begin{Verbatim}
+{'max_depth': 20, 'min_samples_leaf': 1, 'n_estimators': 200}
+0.941
+\end{Verbatim}
+            \end{ipynbsalida}
+            \begin{enumerate}[leftmargin=*]
+                \item Explica la finalidad de la búsqueda y qué controla cada uno de los tres hiperparámetros. \puntaje{3}
+                \item ¿Cuántas combinaciones se evalúan? ¿Cuántos ajustes de bosques se realizan durante la validación cruzada, sin contar el reajuste final? Justifica ambos cálculos. \puntaje{2}
+                \item Interpreta las dos salidas. ¿Qué contiene \texttt{busqueda.best\_estimator\_} y cómo lo usarías para obtener predicciones? \puntaje{2}
+                \item Si se usara \texttt{RandomizedSearchCV} con las mismas listas, cinco pliegues y \texttt{n\_iter=10}, ¿cuántos ajustes se realizarían durante la validación cruzada? Explica una ventaja y una limitación de este cambio. \puntaje{2}
+            \end{enumerate}
+
+\begin{respuesta}
+                \begin{enumerate}[leftmargin=*]
+                    \item Se busca la combinación con mayor exactitud media de validación. El parámetro \texttt{n\_estimators} fija el número de árboles del bosque, \texttt{max\_depth} limita la profundidad de cada árbol y \texttt{min\_samples\_leaf} fija el mínimo de muestras que debe tener cada hoja. Con \texttt{None} no se impone un límite explícito de profundidad.
+                    \item Hay $3\times 4\times 2=24$ combinaciones. Cada combinación requiere ajustar cinco bosques, uno por pliegue de validación. En total se realizan $24\times 5=120$ ajustes.
+                    \item La combinación seleccionada utiliza 200 árboles, profundidad máxima de 20 y un mínimo de una muestra por hoja. Su exactitud media de validación es $0{,}941$. Con \texttt{refit=True}, la búsqueda ya reajustó el bosque elegido con las 5000 imágenes de entrenamiento. Se puede usar directamente \texttt{busqueda.best\_estimator\_.predict(X\_test)} para predecir en prueba una vez fijada la configuración.
+                    \item Se eligen al azar 10 combinaciones distintas de las 24 disponibles y se realizan $10\times 5=50$ ajustes. Se ahorran 70 ajustes, pero la muestra de combinaciones podría dejar fuera la de mayor exactitud media de validación.
+                \end{enumerate}
+\end{respuesta}
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        \item Se evalúa el bosque seleccionado en la pregunta 4. La exactitud en entrenamiento es $0{,}999$ y en prueba es $0{,}9354$. Se muestra el reporte de clasificación en prueba, redondeado a tres decimales.
+            \begin{ipynbcodigo}
+                \begin{lstlisting}[language=Python]
+bosque = busqueda.best_estimator_
+y_pred = bosque.predict(X_test)
+print(classification_report(y_test, y_pred, digits=3))
+\end{lstlisting}
+            \end{ipynbcodigo}
+            \begin{ipynbsalida}[2mm]
+\begin{Verbatim}
+              precision    recall  f1-score   support
+
+           0      0.969     0.983     0.976       980
+           1      0.986     0.990     0.988      1135
+           2      0.952     0.938     0.945      1032
+           3      0.913     0.935     0.924      1010
+           4      0.943     0.936     0.939       982
+           5      0.854     0.919     0.886       892
+           6      0.972     0.965     0.968       958
+           7      0.945     0.945     0.945      1028
+           8      0.944     0.800     0.866       974
+           9      0.875     0.934     0.903      1009
+
+    accuracy                          0.935     10000
+   macro avg      0.935     0.934     0.934     10000
+weighted avg      0.937     0.935     0.935     10000
+\end{Verbatim}
+            \end{ipynbsalida}
+            \begin{enumerate}[leftmargin=*]
+                \item Identifica los dígitos con mayor y menor precisión, exhaustividad (\textit{recall}) y puntuación F1. Explica qué significa obtener el valor más bajo en cada métrica. \puntaje{3}
+                \item Estima cuántas imágenes del dígito 8 se clasificaron correctamente y cuántas se clasificaron como otros dígitos. Muestra los cálculos a partir del soporte y la exhaustividad. \puntaje{3}
+                \item Un estudiante afirma que, como la exactitud en prueba supera el $93\%$, el bosque reconoce correctamente más del $93\%$ de las imágenes de cada dígito. ¿Es válida su conclusión? Justifica con dos clases del reporte. \puntaje{3}
+            \end{enumerate}
+
+\begin{respuesta}
+                \begin{enumerate}[leftmargin=*]
+                    \item El dígito 1 presenta la mayor precisión ($0{,}986$), exhaustividad ($0{,}990$) y F1 ($0{,}988$). La menor precisión corresponde al 5 ($0{,}854$). Entre las predicciones de 5 se encuentra la mayor proporción de falsos positivos. El 8 tiene la menor exhaustividad ($0{,}800$), por lo que presenta la mayor proporción de imágenes reales de su clase que el modelo deja sin identificar. También tiene el menor F1 ($0{,}866$), la media armónica de precisión y exhaustividad.
+                    \item El soporte indica que hay 974 imágenes cuyo dígito real es 8. Como la exhaustividad es la proporción de esas imágenes que el bosque reconoce correctamente, se obtiene
+                        \begin{align*}
+                            \text{Verdaderos positivos} &\approx 974\times 0{,}800=779{,}2\approx 779,\\
+                            \text{Falsos negativos} &\approx 974-779=195.
+                        \end{align*}
+                        La estimación usa la exhaustividad redondeada del reporte.
+                    \item La afirmación es falsa. La exactitud global indica que el bosque acertó en 9354 de las 10000 imágenes. Para comprobar la afirmación hay que consultar la exhaustividad de cada clase. El bosque reconoce el $91{,}9\%$ de los cincos y el $80\%$ de los ochos. Ambos valores están por debajo del umbral indicado.
+                \end{enumerate}
+\end{respuesta}
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+        \item En un experimento independiente se dispone de una matriz \texttt{X} con 5000 imágenes de MNIST aplanadas y de un vector \texttt{y} con sus etiquetas. Se desea reservar el $20\%$ de las imágenes para prueba, estandarizar las características y evaluar una máquina de vectores de soporte con parámetros ya fijados.
+            \begin{ipynbcodigo}
+                \begin{lstlisting}[language=Python]
+escalador = StandardScaler()
+X = escalador.fit_transform(X)
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+modelo = SVC(kernel='rbf', C=10)
+modelo.fit(X_train, y_train)
+y_pred = modelo.predict(X_train)
+exactitud = accuracy_score(y_test, y_pred)
+\end{lstlisting}
+            \end{ipynbcodigo}
+            \begin{enumerate}[leftmargin=*]
+                \item Explica qué modelo se intenta entrenar y qué mide la exactitud que se desea calcular en prueba. \puntaje{1}
+                \item Identifica un error metodológico y otro de implementación. Explica la consecuencia de cada uno. \puntaje{2}
+                \item Reescribe el código desde los datos originales para corregir los dos errores. Calcula y muestra la exactitud primero en entrenamiento y luego en prueba. \puntaje{2}
+            \end{enumerate}
+
+\begin{respuesta}
+                \begin{enumerate}[leftmargin=*]
+                    \item Se entrena un clasificador de vectores de soporte con kernel de base radial y $C=10$. La exactitud en prueba mide la proporción de imágenes reservadas cuyo dígito se predice correctamente.
+                    \item Al ajustar el escalador antes de dividir los datos, las imágenes de prueba influyen en las medias y desviaciones utilizadas para transformar el entrenamiento. Esto produce fuga de información. Además, se comparan 4000 predicciones de entrenamiento con 1000 etiquetas de prueba. Las observaciones no se corresponden y la diferencia de longitudes impide calcular la métrica.
+                    \item Se ajusta el escalador solo con entrenamiento y se aplica la misma transformación a prueba. Se compara cada vector de predicciones con las etiquetas de su partición.
+                        \begin{ipynbcodigo}
+                            \begin{lstlisting}[language=Python]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+escalador = StandardScaler()
+X_train = escalador.fit_transform(X_train)
+X_test = escalador.transform(X_test)
+
+modelo = SVC(kernel='rbf', C=10)
+modelo.fit(X_train, y_train)
+pred_train = modelo.predict(X_train)
+print(accuracy_score(y_train, pred_train))
+pred_test = modelo.predict(X_test)
+print(accuracy_score(y_test, pred_test))
+\end{lstlisting}
+                        \end{ipynbcodigo}
+                \end{enumerate}
+\end{respuesta}
+
+    \end{preguntas}
+
+\end{document}
